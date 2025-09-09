@@ -1,0 +1,300 @@
+<div class="reservations-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="title-section">
+        <h1>Reservas</h1>
+        <p>Gestiona todas las reservas de tus propiedades</p>
+      </div>
+      <div class="actions-section">
+        <button mat-raised-button color="primary" (click)="createNewReservation()">
+          <mat-icon>add</mat-icon>
+          Nueva Reserva
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ stats().total }}</span>
+            <span class="stat-label">Total Reservas</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon warning">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ stats().pendiente }}</span>
+            <span class="stat-label">Pendientes</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon success">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ stats().pagado }}</span>
+            <span class="stat-label">Pagadas</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon">
+            <mat-icon>attach_money</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ formatCurrency(stats().totalRevenue) }}</span>
+            <span class="stat-label">Ingresos Totales</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <form [formGroup]="filtersForm" class="filters-form">
+        <div class="filters-row">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Buscar reservas</mat-label>
+            <input matInput formControlName="search" placeholder="Nombre, email, teléfono...">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Propiedad</mat-label>
+            <mat-select formControlName="propertyId">
+              <mat-option value="">Todas las propiedades</mat-option>
+              <mat-option *ngFor="let property of properties()" [value]="property.id">
+                {{ property.title }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha inicio</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+            <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha fin</mat-label>
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+            <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+          </mat-form-field>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Tabs -->
+  <mat-card class="content-card">
+    <mat-card-header>
+      <mat-tab-group (selectedTabChange)="onTabChange($event.index)" [selectedIndex]="selectedTab()">
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <span class="tab-label">
+              Todas
+              <mat-chip-set>
+                <mat-chip>{{ stats().total }}</mat-chip>
+              </mat-chip-set>
+            </span>
+          </ng-template>
+        </mat-tab>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <span class="tab-label">
+              Pendientes
+              <mat-chip-set>
+                <mat-chip color="warn">{{ stats().pendiente }}</mat-chip>
+              </mat-chip-set>
+            </span>
+          </ng-template>
+        </mat-tab>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <span class="tab-label">
+              Señas
+              <mat-chip-set>
+                <mat-chip color="accent">{{ stats().pagado }}</mat-chip>
+              </mat-chip-set>
+            </span>
+          </ng-template>
+        </mat-tab>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <span class="tab-label">
+              Pagos Parciales
+              <mat-chip-set>
+                <mat-chip color="accent">{{ stats().parcial }}</mat-chip>
+              </mat-chip-set>
+            </span>
+          </ng-template>
+        </mat-tab>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <span class="tab-label">
+              Pagadas
+              <mat-chip-set>
+                <mat-chip color="primary">{{ stats().pagado }}</mat-chip>
+              </mat-chip-set>
+            </span>
+          </ng-template>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-card-header>
+
+    <mat-card-content>
+      <!-- Loading -->
+      <div class="loading-container" *ngIf="loading()">
+        <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+        <p>Cargando reservas...</p>
+      </div>
+
+      <!-- Reservations List -->
+      <div class="reservations-grid" *ngIf="!loading()">
+        <div class="reservation-card" *ngFor="let reservation of filteredReservations(); trackBy: trackByReservationId">
+          <div class="card-header">
+            <div class="reservation-info">
+              <h3 class="guest-name">{{ reservation.guestInfo.name }}</h3>
+              <span class="reservation-id">#{{ getReservationId(reservation.id) }}</span>
+            </div>
+            <div class="status-badges">
+              <mat-chip [color]="getStatusColor(reservation.status)">
+                {{ getStatusLabel(reservation.status) }}
+              </mat-chip>
+              <mat-chip [color]="getStatusColor(reservation.paymentStatus)">
+                {{ getStatusLabel(reservation.paymentStatus) }}
+              </mat-chip>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <div class="property-info">
+              <mat-icon>home</mat-icon>
+              <span>{{ reservation.propertyName }}</span>
+            </div>
+
+            <div class="dates-info">
+              <mat-icon>date_range</mat-icon>
+              <span>{{ formatDateRange(reservation.startDate, reservation.endDate) }}</span>
+              <span class="nights-count">({{ calculateNights(reservation.startDate, reservation.endDate) }} noches)</span>
+            </div>
+
+            <div class="guests-info">
+              <mat-icon>people</mat-icon>
+              <span>{{ reservation.guests }} huésped(es)</span>
+            </div>
+
+            <div class="contact-info" *ngIf="reservation.guestInfo.phone">
+              <mat-icon>phone</mat-icon>
+              <span>{{ reservation.guestInfo.phone }}</span>
+              <button mat-icon-button (click)="openWhatsApp(reservation.guestInfo.phone!)" 
+                      matTooltip="Abrir WhatsApp">
+                <mat-icon>chat</mat-icon>
+              </button>
+            </div>
+
+            <div class="contact-info" *ngIf="reservation.guestInfo.email">
+              <mat-icon>email</mat-icon>
+              <span>{{ reservation.guestInfo.email }}</span>
+            </div>
+          </div>
+
+          <div class="card-progress">
+            <div class="progress-section">
+              <div class="progress-header">
+                <span class="progress-label">Progreso de Pago</span>
+                <span class="progress-value">{{ reservation.paymentProgress.toFixed(0) }}%</span>
+              </div>
+              <mat-progress-bar [value]="reservation.paymentProgress" 
+                               [color]="getProgressColor(reservation.paymentProgress)">
+              </mat-progress-bar>
+            </div>
+
+            <div class="progress-section">
+              <div class="progress-header">
+                <span class="progress-label">Progreso de Tareas</span>
+                <span class="progress-value">{{ reservation.taskProgress.toFixed(0) }}%</span>
+              </div>
+              <mat-progress-bar [value]="reservation.taskProgress" 
+                               [color]="getProgressColor(reservation.taskProgress)">
+              </mat-progress-bar>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="amount-section">
+              <div class="amount-info">
+                <span class="amount-label">Total:</span>
+                <span class="amount-value" *ngIf="reservation.pricing">
+                  {{ formatCurrency(reservation.pricing.totalAmount || 0) }}
+                </span>
+                <span class="amount-value" *ngIf="!reservation.pricing">
+                  {{ formatCurrency(0) }}
+                </span>
+              </div>
+              <div class="days-until" [class]="getDaysUntilText(reservation.daysUntilCheckIn) === 'Hoy' ? 'today' : 
+                                              getDaysUntilText(reservation.daysUntilCheckIn) === 'Mañana' ? 'tomorrow' : ''">
+                <mat-icon>schedule</mat-icon>
+                <span>{{ getDaysUntilText(reservation.daysUntilCheckIn) }}</span>
+              </div>
+            </div>
+
+            <div class="actions-section">
+              <button mat-button (click)="viewDetails(reservation.id!)">
+                <mat-icon>visibility</mat-icon>
+                Ver
+              </button>
+              <button mat-button (click)="editReservation(reservation.id!)">
+                <mat-icon>edit</mat-icon>
+                Editar
+              </button>
+              <button mat-button (click)="managePayments(reservation.id!)">
+                <mat-icon>payment</mat-icon>
+                Pagos
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!loading() && filteredReservations().length === 0">
+        <mat-icon>event_busy</mat-icon>
+        <h3>No hay reservas</h3>
+        <p>No se encontraron reservas que coincidan con los filtros aplicados.</p>
+        <button mat-raised-button color="primary" (click)="createNewReservation()">
+          <mat-icon>add</mat-icon>
+          Crear Primera Reserva
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,389 @@
+<div class="property-form-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>{{ isEditMode ? 'Editar Propiedad' : 'Nueva Propiedad' }}</h1>
+    <p>{{ isEditMode ? 'Modifica los datos de tu propiedad' : 'Agrega una nueva propiedad a tu portafolio' }}</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Cargando propiedad...</p>
+  </div>
+
+  <!-- Form -->
+  <div *ngIf="!loading" class="form-container">
+    <mat-stepper #stepper orientation="vertical" linear>
+      <!-- Step 1: Basic Information -->
+      <mat-step [stepControl]="basicInfoForm" label="Información Básica">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Información Básica</mat-card-title>
+            <mat-card-subtitle>Datos principales de la propiedad</mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <form [formGroup]="basicInfoForm" class="form-grid">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Título de la propiedad</mat-label>
+                <input matInput formControlName="title" placeholder="Ej: Casa frente al mar">
+                <mat-error *ngIf="basicInfoForm.get('title')?.hasError('required')">
+                  El título es requerido
+                </mat-error>
+                <mat-error *ngIf="basicInfoForm.get('title')?.hasError('minlength')">
+                  El título debe tener al menos 3 caracteres
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Descripción</mat-label>
+                <textarea 
+                  matInput 
+                  formControlName="description" 
+                  rows="4"
+                  placeholder="Describe tu propiedad, sus características y ubicación">
+                </textarea>
+                <mat-error *ngIf="basicInfoForm.get('description')?.hasError('required')">
+                  La descripción es requerida
+                </mat-error>
+                <mat-error *ngIf="basicInfoForm.get('description')?.hasError('minlength')">
+                  La descripción debe tener al menos 10 caracteres
+                </mat-error>
+              </mat-form-field>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Tipo de propiedad</mat-label>
+                  <mat-select formControlName="type">
+                    <mat-option *ngFor="let type of propertyTypes" [value]="type.value">
+                      {{ type.label }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="basicInfoForm.get('type')?.hasError('required')">
+                    Selecciona el tipo de propiedad
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Estado</mat-label>
+                  <mat-select formControlName="status">
+                    <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+                      {{ status.label }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Dormitorios</mat-label>
+                  <input matInput type="number" formControlName="bedrooms" min="0">
+                  <mat-error *ngIf="basicInfoForm.get('bedrooms')?.hasError('required')">
+                    Número de dormitorios requerido
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Baños</mat-label>
+                  <input matInput type="number" formControlName="bathrooms" min="1">
+                  <mat-error *ngIf="basicInfoForm.get('bathrooms')?.hasError('required')">
+                    Número de baños requerido
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Huéspedes máximos</mat-label>
+                  <input matInput type="number" formControlName="maxGuests" min="1">
+                  <mat-error *ngIf="basicInfoForm.get('maxGuests')?.hasError('required')">
+                    Número máximo de huéspedes requerido
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Área (m²)</mat-label>
+                  <input matInput type="number" formControlName="area" min="1">
+                  <mat-error *ngIf="basicInfoForm.get('area')?.hasError('required')">
+                    El área es requerida
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </form>
+          </mat-card-content>
+          
+          <mat-card-actions>
+            <button mat-raised-button color="primary" matStepperNext [disabled]="!basicInfoForm.valid">
+              Siguiente
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </mat-step>
+
+      <!-- Step 2: Location -->
+      <mat-step [stepControl]="locationForm" label="Ubicación">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Ubicación</mat-card-title>
+            <mat-card-subtitle>Dirección y datos de ubicación</mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <form [formGroup]="locationForm" class="form-grid">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Dirección</mat-label>
+                <input matInput formControlName="address" placeholder="Calle y número">
+                <mat-error *ngIf="locationForm.get('address')?.hasError('required')">
+                  La dirección es requerida
+                </mat-error>
+              </mat-form-field>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Ciudad</mat-label>
+                  <input matInput formControlName="city">
+                  <mat-error *ngIf="locationForm.get('city')?.hasError('required')">
+                    La ciudad es requerida
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Provincia/Estado</mat-label>
+                  <input matInput formControlName="state">
+                  <mat-error *ngIf="locationForm.get('state')?.hasError('required')">
+                    La provincia es requerida
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>País</mat-label>
+                  <input matInput formControlName="country">
+                  <mat-error *ngIf="locationForm.get('country')?.hasError('required')">
+                    El país es requerido
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Código Postal</mat-label>
+                  <input matInput formControlName="zipCode">
+                </mat-form-field>
+              </div>
+            </form>
+          </mat-card-content>
+          
+          <mat-card-actions>
+            <button mat-button matStepperPrevious>Anterior</button>
+            <button mat-raised-button color="primary" matStepperNext [disabled]="!locationForm.valid">
+              Siguiente
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </mat-step>
+
+      <!-- Step 3: Pricing -->
+      <mat-step [stepControl]="pricingForm" label="Precios">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Configuración de Precios</mat-card-title>
+            <mat-card-subtitle>Define los precios y tarifas</mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <form [formGroup]="pricingForm" class="form-grid">
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Precio base por noche</mat-label>
+                  <input matInput type="number" formControlName="basePrice" min="1">
+                  <span matTextPrefix>$&nbsp;</span>
+                  <mat-error *ngIf="pricingForm.get('basePrice')?.hasError('required')">
+                    El precio base es requerido
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Moneda</mat-label>
+                  <mat-select formControlName="currency">
+                    <mat-option value="ARS">Pesos Argentinos (ARS)</mat-option>
+                    <mat-option value="USD">Dólares (USD)</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Tarifa de limpieza</mat-label>
+                  <input matInput type="number" formControlName="cleaningFee" min="0">
+                  <span matTextPrefix>$&nbsp;</span>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Depósito de garantía</mat-label>
+                  <input matInput type="number" formControlName="securityDeposit" min="0">
+                  <span matTextPrefix>$&nbsp;</span>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Tarifa por huésped extra</mat-label>
+                  <input matInput type="number" formControlName="extraGuestFee" min="0">
+                  <span matTextPrefix>$&nbsp;</span>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Tarifa de servicio</mat-label>
+                  <input matInput type="number" formControlName="serviceFee" min="0">
+                  <span matTextPrefix>$&nbsp;</span>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Tasa de impuestos (%)</mat-label>
+                <input matInput type="number" formControlName="taxRate" min="0" max="100">
+                <span matTextSuffix>%</span>
+              </mat-form-field>
+            </form>
+          </mat-card-content>
+          
+          <mat-card-actions>
+            <button mat-button matStepperPrevious>Anterior</button>
+            <button mat-raised-button color="primary" matStepperNext [disabled]="!pricingForm.valid">
+              Siguiente
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </mat-step>
+
+      <!-- Step 4: Amenities -->
+      <mat-step [stepControl]="amenitiesForm" label="Comodidades">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Comodidades y Servicios</mat-card-title>
+            <mat-card-subtitle>Selecciona las comodidades disponibles</mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div class="amenities-grid">
+              <div 
+                *ngFor="let amenity of availableAmenities" 
+                class="amenity-item"
+                [class.selected]="isAmenitySelected(amenity)"
+                (click)="toggleAmenity(amenity)">
+                <mat-icon>{{ amenity.icon }}</mat-icon>
+                <span>{{ amenity.name }}</span>
+                <mat-icon class="check-icon" *ngIf="isAmenitySelected(amenity)">check_circle</mat-icon>
+              </div>
+            </div>
+
+            <div class="selected-amenities" *ngIf="selectedAmenities.length > 0">
+              <h4>Comodidades seleccionadas:</h4>
+              <mat-chip-listbox>
+                <mat-chip *ngFor="let amenity of selectedAmenities" (removed)="toggleAmenity(amenity)">
+                  <mat-icon>{{ amenity.icon }}</mat-icon>
+                  {{ amenity.name }}
+                  <mat-icon matChipRemove>cancel</mat-icon>
+                </mat-chip>
+              </mat-chip-listbox>
+            </div>
+          </mat-card-content>
+          
+          <mat-card-actions>
+            <button mat-button matStepperPrevious>Anterior</button>
+            <button mat-raised-button color="primary" matStepperNext>
+              Revisar
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </mat-step>
+
+      <!-- Step 5: Review -->
+      <mat-step label="Revisar y Guardar">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Revisar Información</mat-card-title>
+            <mat-card-subtitle>Verifica que todos los datos sean correctos</mat-card-subtitle>
+          </mat-card-header>
+          
+          <mat-card-content>
+            <div class="review-section">
+              <h4>Información Básica</h4>
+              <div class="review-item">
+                <strong>{{ basicInfoForm.get('title')?.value }}</strong>
+                <p>{{ basicInfoForm.get('description')?.value }}</p>
+                <div class="property-details">
+                  <span>{{ basicInfoForm.get('type')?.value | titlecase }}</span> •
+                  <span>{{ basicInfoForm.get('bedrooms')?.value }} dormitorios</span> •
+                  <span>{{ basicInfoForm.get('bathrooms')?.value }} baños</span> •
+                  <span>{{ basicInfoForm.get('maxGuests')?.value }} huéspedes</span> •
+                  <span>{{ basicInfoForm.get('area')?.value }} m²</span>
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <h4>Ubicación</h4>
+              <div class="review-item">
+                <p>
+                  {{ locationForm.get('address')?.value }}<br>
+                  {{ locationForm.get('city')?.value }}, {{ locationForm.get('state')?.value }}<br>
+                  {{ locationForm.get('country')?.value }}
+                  <span *ngIf="locationForm.get('zipCode')?.value"> - {{ locationForm.get('zipCode')?.value }}</span>
+                </p>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <h4>Precios</h4>
+              <div class="review-item">
+                <div class="pricing-summary">
+                  <div class="price-item">
+                    <span>Precio base:</span>
+                    <strong>{{ formatCurrency(pricingForm.get('basePrice')?.value) }} / noche</strong>
+                  </div>
+                  <div class="price-item" *ngIf="pricingForm.get('cleaningFee')?.value > 0">
+                    <span>Limpieza:</span>
+                    <span>{{ formatCurrency(pricingForm.get('cleaningFee')?.value) }}</span>
+                  </div>
+                  <div class="price-item" *ngIf="pricingForm.get('securityDeposit')?.value > 0">
+                    <span>Depósito:</span>
+                    <span>{{ formatCurrency(pricingForm.get('securityDeposit')?.value) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <h4>Comodidades</h4>
+              <div class="review-item">
+                <mat-chip-listbox *ngIf="selectedAmenities.length > 0">
+                  <mat-chip *ngFor="let amenity of selectedAmenities">
+                    <mat-icon>{{ amenity.icon }}</mat-icon>
+                    {{ amenity.name }}
+                  </mat-chip>
+                </mat-chip-listbox>
+                <p *ngIf="selectedAmenities.length === 0">No se seleccionaron comodidades</p>
+              </div>
+            </div>
+          </mat-card-content>
+          
+          <mat-card-actions>
+            <button mat-button matStepperPrevious>Anterior</button>
+            <button mat-button (click)="onCancel()" [disabled]="saving">
+              Cancelar
+            </button>
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="onSubmit()" 
+              [disabled]="!isFormValid() || saving">
+              <mat-spinner diameter="20" *ngIf="saving"></mat-spinner>
+              {{ saving ? 'Guardando...' : (isEditMode ? 'Actualizar' : 'Crear') }} Propiedad
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </mat-step>
+    </mat-stepper>
+  </div>
+</div>

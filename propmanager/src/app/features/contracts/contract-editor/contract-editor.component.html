@@ -1,0 +1,77 @@
+<div class="contract-editor">
+  <!-- Header -->
+  <div class="editor-header">
+    <div class="header-left">
+      <button mat-icon-button routerLink="/contratos">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h1>Editor de Contratos</h1>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button color="primary" (click)="loadTemplate()">
+        <mat-icon>refresh</mat-icon> Restaurar
+      </button>
+      <button mat-stroked-button color="accent" (click)="saveTemplate()">
+        <mat-icon>save</mat-icon> Guardar
+      </button>
+      <button mat-flat-button color="primary" (click)="downloadPDF()">
+        <mat-icon>picture_as_pdf</mat-icon> Descargar PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="editor-content">
+    <div class="editor-layout">
+      <!-- Sidebar Variables -->
+      <aside class="variables-panel">
+        <h2>Variables</h2>
+        <p class="subtitle">Personaliza los datos del contrato</p>
+
+        <mat-accordion>
+          <mat-expansion-panel *ngFor="let category of getVariableCategories()">
+            <mat-expansion-panel-header>
+              <mat-panel-title>{{ category }}</mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div class="variables-list">
+              <div *ngFor="let variable of getVariablesByCategory(category)" class="variable-item">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>{{ variable.label }}</mat-label>
+                  <input
+                    matInput
+                    [(ngModel)]="variable.value"
+                    (ngModelChange)="updatePreview()"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </aside>
+
+      <!-- Área Principal -->
+      <section class="editor-main">
+        <!-- Selector de Plantilla -->
+        <div class="template-selector">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tipo de Contrato</mat-label>
+            <mat-select [(ngModel)]="selectedTemplate" (selectionChange)="onTemplateChange()">
+              <mat-option value="standard">Estándar - estadías cortas</mat-option>
+              <mat-option value="premium">Premium - cláusulas extendidas</mat-option>
+              <mat-option value="extended">Estadía Extendida - reservas largas</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Vista Previa -->
+        <div class="preview-tab-content">
+          <h2>Vista Previa</h2>
+          <p class="subtitle">Revisa el contrato con la información actualizada</p>
+          <mat-card class="preview-container">
+            <div class="preview-content" [innerHTML]="previewContent"></div>
+          </mat-card>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

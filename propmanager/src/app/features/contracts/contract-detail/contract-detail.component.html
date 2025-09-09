@@ -1,0 +1,177 @@
+<div class="contract-detail-container" *ngIf="!loading && contract">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <button mat-icon-button (click)="goBack()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      
+      <div class="header-info">
+        <h1 class="page-title">{{ contract.title }}</h1>
+        <div class="header-meta">
+          <mat-chip [color]="getStatusColor(contract.status)">
+            {{ getStatusLabel(contract.status) }}
+          </mat-chip>
+          <span class="meta-item">
+            <mat-icon>schedule</mat-icon>
+            {{ formatDate(contract.updatedAt) }}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button mat-button (click)="downloadContract()">
+        <mat-icon>download</mat-icon>
+        Descargar
+      </button>
+      
+      <button mat-raised-button color="primary" (click)="editContract()">
+        <mat-icon>edit</mat-icon>
+        Editar
+      </button>
+      
+      <button mat-icon-button [matMenuTriggerFor]="menu">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      
+      <mat-menu #menu="matMenu">
+        <button mat-menu-item (click)="deleteContract()">
+          <mat-icon color="warn">delete</mat-icon>
+          <span>Eliminar</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+
+  <!-- Contract Information -->
+  <div class="contract-content">
+    <div class="content-grid">
+      <!-- Basic Information -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>Información Básica</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Tipo:</span>
+              <span class="value">{{ getTypeLabel(contract.type) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Estado:</span>
+              <mat-chip [color]="getStatusColor(contract.status)">
+                {{ getStatusLabel(contract.status) }}
+              </mat-chip>
+            </div>
+            <div class="info-item">
+              <span class="label">Versión:</span>
+              <span class="value">{{ contract.version }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Creado:</span>
+              <span class="value">{{ formatDate(contract.createdAt) }}</span>
+            </div>
+            <div class="info-item" *ngIf="contract.signedAt">
+              <span class="label">Firmado:</span>
+              <span class="value">{{ formatDate(contract.signedAt) }}</span>
+            </div>
+            <div class="info-item" *ngIf="contract.expiresAt">
+              <span class="label">Expira:</span>
+              <span class="value">{{ formatDate(contract.expiresAt) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Metadata -->
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>Metadatos</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Autor:</span>
+              <span class="value">{{ contract.metadata.author }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Última modificación:</span>
+              <span class="value">{{ contract.metadata.lastModifiedBy }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Palabras:</span>
+              <span class="value">{{ contract.metadata.wordCount }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Páginas:</span>
+              <span class="value">{{ contract.metadata.pageCount }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Idioma:</span>
+              <span class="value">{{ contract.metadata.language }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Variables Section -->
+    <mat-card class="variables-card" *ngIf="contract.variables && contract.variables.length > 0">
+      <mat-card-header>
+        <mat-card-title>Variables del Contrato</mat-card-title>
+        <mat-card-subtitle>{{ contract.variables.length }} variables definidas</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="contract.variables && contract.variables.length > 0; else noVariables">
+          <div *ngFor="let variable of contract.variables" class="variable-item">
+            <div class="variable-header">
+              <span class="variable-key">[{{ variable.key }}]</span>
+              <mat-chip class="variable-category">{{ variable.category }}</mat-chip>
+            </div>
+            <div class="variable-content">
+              <div class="variable-label">{{ variable.label }}</div>
+              <div class="variable-value">{{ variable.value }}</div>
+              <div class="variable-description" *ngIf="variable.description">
+                {{ variable.description }}
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <ng-template #noVariables>
+          <div class="empty-state">
+            <mat-icon>code</mat-icon>
+            <p>No hay variables definidas para este contrato</p>
+          </div>
+        </ng-template>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Contract Content -->
+    <mat-card class="content-card">
+      <mat-card-header>
+        <mat-card-title>Contenido del Contrato</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="contract-content-display" [innerHTML]="contract.content"></div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="loading">
+  <mat-spinner></mat-spinner>
+  <p>Cargando contrato...</p>
+</div>
+
+<!-- Error State -->
+<div class="error-container" *ngIf="!loading && error">
+  <mat-icon color="warn">error</mat-icon>
+  <h2>Error</h2>
+  <p>{{ error }}</p>
+  <button mat-raised-button color="primary" (click)="goBack()">
+    Volver a Contratos
+  </button>
+</div>

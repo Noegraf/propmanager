@@ -1,0 +1,128 @@
+// SCSS generado automáticamente
+// Basado en las clases encontradas en el HTML
+// Usa variables y mixins del sistema global
+@import '../../../styles/mixins.scss';
+
+.config-card {
+  background-color: var(--color-light);
+  border: var(--border-width) solid var(--color-gray-200);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: all var(--transition);
+  
+  &:hover {
+    box-shadow: var(--shadow);
+  }
+}
+
+
+.config-content {
+  color: var(--color-carbon);
+  font-size: var(--font-size-base);
+}
+
+
+.config-form {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-carbon);
+  background-color: var(--color-light);
+  border: var(--border-width) solid var(--color-gray-300);
+  border-radius: var(--border-radius);
+  transition: all var(--transition);
+  
+  &:focus {
+    outline: none;
+    border-color: var(--color-carbon);
+    box-shadow: 0 0 0 3px rgba(43, 43, 43, 0.1);
+  }
+}
+
+
+.config-tabs {
+  color: var(--color-carbon);
+  font-size: var(--font-size-base);
+}
+
+
+.configuration-container {
+  padding: var(--space-4);
+}
+
+
+.form-row {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--color-carbon);
+  background-color: var(--color-light);
+  border: var(--border-width) solid var(--color-gray-300);
+  border-radius: var(--border-radius);
+  transition: all var(--transition);
+  
+  &:focus {
+    outline: none;
+    border-color: var(--color-carbon);
+    box-shadow: 0 0 0 3px rgba(43, 43, 43, 0.1);
+  }
+}
+
+
+.full-width {
+  color: var(--color-carbon);
+  font-size: var(--font-size-base);
+}
+
+
+.header-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+
+.header-section {
+  color: var(--color-carbon);
+  font-size: var(--font-size-base);
+}
+
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+  color: var(--color-muted);
+}
+
+
+.tab-content {
+  color: var(--color-carbon);
+  font-size: var(--font-size-base);
+}
+
+
+.toggle-item {
+  color: var(--color-carbon);
+  font-size: var(--font-size-base);
+}
+
+
+.toggle-section {
+  color: var(--color-carbon);
+  font-size: var(--font-size-base);
+}

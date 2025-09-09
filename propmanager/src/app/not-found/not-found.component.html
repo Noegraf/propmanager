@@ -1,0 +1,40 @@
+<div class="not-found-container">
+  <mat-card class="not-found-card">
+    <mat-card-content>
+      <div class="error-content">
+        <div class="error-icon">
+          <mat-icon class="large-icon">error_outline</mat-icon>
+        </div>
+        
+        <h1 class="error-title">404</h1>
+        <h2 class="error-subtitle">Página no encontrada</h2>
+        
+        <p class="error-description">
+          Lo sentimos, la página que estás buscando no existe o ha sido movida.
+        </p>
+        
+        <div class="error-actions">
+          <button mat-raised-button color="primary" (click)="goHome()">
+            <mat-icon>home</mat-icon>
+            Ir al Dashboard
+          </button>
+          
+          <button mat-stroked-button (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Volver
+          </button>
+        </div>
+        
+        <div class="helpful-links">
+          <h3>Enlaces útiles:</h3>
+          <ul>
+            <li><a routerLink="/dashboard">Dashboard</a></li>
+            <li><a routerLink="/propiedades">Propiedades</a></li>
+            <li><a routerLink="/reservas">Reservas</a></li>
+            <li><a routerLink="/pagos">Pagos</a></li>
+          </ul>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

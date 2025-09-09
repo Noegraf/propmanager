@@ -1,0 +1,297 @@
+<div class="reservation-detail-container">
+  <!-- Loading State -->
+  <div class="loading-overlay" *ngIf="loading()">
+    <div class="loading-content">
+      <mat-spinner></mat-spinner>
+      <p>Cargando reserva...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div class="error-state" *ngIf="error() && !loading()">
+    <mat-icon>error</mat-icon>
+    <h2>Error</h2>
+    <p>{{ error() }}</p>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      Volver a Reservas
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" *ngIf="!loading() && !error() && reservation()">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="title-section">
+          <div class="page-icon">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="title-content">
+            <h1>Reserva #{{ getReservationId() }}</h1>
+            <p>{{ getGuestName() }} - {{ getPropertyName(reservation()!.propertyId) }}</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button mat-button (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Volver
+          </button>
+          <button mat-icon-button [matMenuTriggerFor]="actionsMenu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #actionsMenu="matMenu">
+            <button mat-menu-item (click)="editReservation()">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </button>
+            <button mat-menu-item (click)="duplicateReservation()">
+              <mat-icon>content_copy</mat-icon>
+              Duplicar
+            </button>
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="cancelReservation()" class="warn-action">
+              <mat-icon>cancel</mat-icon>
+              Cancelar
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="content-grid">
+      <!-- Main Info -->
+      <div class="main-info">
+        <!-- Reservation Details -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>info</mat-icon>
+              Detalles de la Reserva
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="label">Estado:</span>
+                <mat-chip [color]="getStatusColor(reservation()!.status)">
+                  {{ getStatusLabel(reservation()!.status) }}
+                </mat-chip>
+              </div>
+              <div class="info-item">
+                <span class="label">Estado de Pago:</span>
+                <mat-chip [color]="getPaymentStatusColor(reservation()!.paymentStatus)">
+                  {{ getPaymentStatusLabel(reservation()!.paymentStatus) }}
+                </mat-chip>
+              </div>
+              <div class="info-item">
+                <span class="label">Check-in:</span>
+                <span class="value">{{ formatDate(reservation()!.startDate) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Check-out:</span>
+                <span class="value">{{ formatDate(reservation()!.endDate) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Noches:</span>
+                <span class="value">{{ calculateNights() }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Huéspedes:</span>
+                <span class="value">{{ reservation()!.guests }}</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Guest Information -->
+        <mat-card class="info-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>person</mat-icon>
+              Información del Huésped
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="guest-info">
+              <div class="info-item">
+                <span class="label">Nombre:</span>
+                <span class="value">{{ reservation()!.guestInfo.name }}</span>
+              </div>
+              <div class="info-item" *ngIf="reservation()!.guestInfo.email">
+                <span class="label">Email:</span>
+                <span class="value">{{ reservation()!.guestInfo.email }}</span>
+              </div>
+              <div class="info-item" *ngIf="reservation()!.guestInfo.phone">
+                <span class="label">Teléfono:</span>
+                <span class="value">{{ reservation()!.guestInfo.phone }}</span>
+              </div>
+              <div class="info-item" *ngIf="reservation()!.guestInfo.document">
+                <span class="label">Documento:</span>
+                <span class="value">{{ reservation()!.guestInfo.document }}</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Pricing Details -->
+        <mat-card class="info-card" *ngIf="reservation()!.pricing">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>receipt</mat-icon>
+              Detalles de Precio
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="pricing-details">
+              <div class="pricing-item">
+                <span class="label">Precio base:</span>
+                <span class="value">{{ formatCurrency(reservation()!.pricing!.basePrice) }}</span>
+              </div>
+              <div class="pricing-item" *ngIf="reservation()!.pricing!.cleaningFee">
+                <span class="label">Limpieza:</span>
+                <span class="value">{{ formatCurrency(reservation()!.pricing!.cleaningFee || 0) }}</span>
+              </div>
+              <div class="pricing-item" *ngIf="reservation()!.pricing!.serviceFee">
+                <span class="label">Servicios:</span>
+                <span class="value">{{ formatCurrency(reservation()!.pricing!.serviceFee || 0) }}</span>
+              </div>
+              <div class="pricing-item" *ngIf="reservation()!.pricing!.taxes">
+                <span class="label">Impuestos:</span>
+                <span class="value">{{ formatCurrency(reservation()!.pricing!.taxes || 0) }}</span>
+              </div>
+              <mat-divider></mat-divider>
+              <div class="pricing-total">
+                <span class="label">Total:</span>
+                <span class="amount">{{ formatCurrency(reservation()!.pricing!.totalAmount) }}</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Notes -->
+        <mat-card class="info-card" *ngIf="reservation()!.notes || reservation()!.specialRequests">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>note</mat-icon>
+              Notas y Solicitudes
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="notes-content">
+              <div class="note-section" *ngIf="reservation()!.specialRequests">
+                <h4>Solicitudes Especiales</h4>
+                <p>{{ reservation()!.specialRequests }}</p>
+              </div>
+              <div class="note-section" *ngIf="reservation()!.notes">
+                <h4>Notas Internas</h4>
+                <p>{{ reservation()!.notes }}</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <!-- Progress Cards -->
+        <mat-card class="progress-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>task</mat-icon>
+              Progreso de Tareas
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="progress-info">
+              <span>{{ getTaskProgress().toFixed(0) }}% completado</span>
+            </div>
+            <mat-progress-bar [value]="getTaskProgress()"></mat-progress-bar>
+            <div class="progress-actions">
+              <button mat-button (click)="createTask()">
+                <mat-icon>add</mat-icon>
+                Nueva Tarea
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="progress-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>payment</mat-icon>
+              Progreso de Pagos
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="progress-info">
+              <span>{{ getPaymentProgress().toFixed(0) }}% pagado</span>
+            </div>
+            <mat-progress-bar [value]="getPaymentProgress()"></mat-progress-bar>
+            <div class="progress-actions">
+              <button mat-button (click)="addPayment()">
+                <mat-icon>add</mat-icon>
+                Nuevo Pago
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Related Tasks -->
+        <mat-card class="related-card" *ngIf="relatedTasks().length > 0">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>task</mat-icon>
+              Tareas Relacionadas
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="related-list">
+              <div class="related-item" *ngFor="let task of relatedTasks()">
+                <div class="item-info">
+                  <span class="item-title">{{ task.title }}</span>
+                  <mat-chip [color]="getStatusColor(task.status)" class="item-status">
+                    {{ getTaskStatusLabel(task.status) }}
+                  </mat-chip>
+                </div>
+                <div class="item-actions">
+                  <button mat-icon-button (click)="viewTask(task.id!)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button (click)="editTask(task.id!)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Related Payments -->
+        <mat-card class="related-card" *ngIf="relatedPayments().length > 0">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>payment</mat-icon>
+              Pagos Relacionados
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="related-list">
+              <div class="related-item" *ngFor="let payment of relatedPayments()">
+                <div class="item-info">
+                  <span class="item-title">{{ formatCurrency(payment.amount) }}</span>
+                  <mat-chip [color]="getPaymentStatusColor(payment.status)" class="item-status">
+                    {{ getPaymentStatusLabel(payment.status) }}
+                  </mat-chip>
+                </div>
+                <div class="item-meta">
+                  <span class="item-date">{{ formatDate(payment.dueDate) }}</span>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>

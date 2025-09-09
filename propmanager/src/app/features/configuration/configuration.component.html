@@ -1,0 +1,253 @@
+<div class="configuration-container">
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <h1>Configuración del Sistema</h1>
+      <p>Configure los parámetros generales de la plataforma</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="onSave()" [disabled]="!areFormsValid || saving">
+        @if (saving) {
+          <mat-spinner diameter="20"></mat-spinner>
+          Guardando...
+        } @else {
+          Guardar Cambios
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Cargando configuración...</p>
+    </div>
+  }
+
+  <!-- Configuration Tabs -->
+  @if (!loading) {
+    <div class="config-content">
+      <mat-tab-group class="config-tabs" animationDuration="300ms">
+        
+        <!-- Empresa Tab -->
+        <mat-tab label="Empresa">
+          <div class="tab-content">
+            <mat-card class="config-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>business</mat-icon>
+                  Configuración General
+                </mat-card-title>
+                <mat-card-subtitle>Parámetros básicos del sistema</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="configForm" class="config-form">
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Tasa de Cambio (ARS/USD)</mat-label>
+                      <input matInput type="number" formControlName="exchangeRate" min="1" step="0.01">
+                      <mat-error>Ingrese una tasa de cambio válida</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Moneda por Defecto</mat-label>
+                      <mat-select formControlName="defaultCurrency">
+                        @for (currency of currencies; track currency.value) {
+                          <mat-option [value]="currency.value">{{ currency.label }}</mat-option>
+                        }
+                      </mat-select>
+                      <mat-error>Seleccione una moneda</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Tasa de Impuestos (%)</mat-label>
+                      <input matInput type="number" formControlName="taxRate" min="0" max="100" step="0.1">
+                      <mat-error>Ingrese una tasa entre 0 y 100</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Comisión por Defecto (%)</mat-label>
+                      <input matInput type="number" formControlName="commissionRate" min="0" max="100" step="0.1">
+                      <mat-error>Ingrese una comisión entre 0 y 100</mat-error>
+                    </mat-form-field>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- Reservas Tab -->
+        <mat-tab label="Reservas">
+          <div class="tab-content">
+            <mat-card class="config-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>event</mat-icon>
+                  Configuración de Reservas
+                </mat-card-title>
+                <mat-card-subtitle>Políticas y reglas para reservas</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="configForm" class="config-form">
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Hora de Check-in</mat-label>
+                      <input matInput type="time" formControlName="checkInTime">
+                      <mat-error>Seleccione una hora válida</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Hora de Check-out</mat-label>
+                      <input matInput type="time" formControlName="checkOutTime">
+                      <mat-error>Seleccione una hora válida</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="form-row">
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>Política de Cancelación</mat-label>
+                      <mat-select formControlName="cancellationPolicy">
+                        @for (policy of cancellationPolicies; track policy.value) {
+                          <mat-option [value]="policy.value">{{ policy.label }}</mat-option>
+                        }
+                      </mat-select>
+                      <mat-error>Seleccione una política</mat-error>
+                    </mat-form-field>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- Pagos Tab -->
+        <mat-tab label="Pagos">
+          <div class="tab-content">
+            <mat-card class="config-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>payment</mat-icon>
+                  Configuración de Pagos
+                </mat-card-title>
+                <mat-card-subtitle>Parámetros financieros y de procesamiento de pagos</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="configForm" class="config-form">
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Moneda por Defecto</mat-label>
+                      <mat-select formControlName="defaultCurrency">
+                        @for (currency of currencies; track currency.value) {
+                          <mat-option [value]="currency.value">{{ currency.label }}</mat-option>
+                        }
+                      </mat-select>
+                      <mat-error>Seleccione una moneda</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Comisión de Servicio (%)</mat-label>
+                      <input matInput type="number" formControlName="commissionRate" min="0" max="100" step="0.1">
+                      <mat-error>Ingrese un porcentaje entre 0 y 100</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Tasa de Limpieza por Defecto</mat-label>
+                      <input matInput type="number" formControlName="cleaningFeeDefault" min="0">
+                      <span matTextPrefix>$ </span>
+                      <mat-error>Ingrese un monto válido</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Tarifa de Servicio</mat-label>
+                      <input matInput type="number" formControlName="serviceFeeDefault" min="0">
+                      <span matTextPrefix>$ </span>
+                      <mat-error>Ingrese un monto válido</mat-error>
+                    </mat-form-field>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- Notificaciones Tab -->
+        <mat-tab label="Notificaciones">
+          <div class="tab-content">
+            <mat-card class="config-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>notifications</mat-icon>
+                  Configuración de Notificaciones
+                </mat-card-title>
+                <mat-card-subtitle>Gestión de alertas y comunicaciones</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="configForm" class="config-form">
+                  <div class="toggle-section">
+                    <div class="toggle-item">
+                      <mat-slide-toggle formControlName="emailNotificationsEnabled">
+                        Notificaciones por Email
+                      </mat-slide-toggle>
+                      <p>Enviar alertas y confirmaciones por correo electrónico</p>
+                    </div>
+
+                    <div class="toggle-item">
+                      <mat-slide-toggle formControlName="smsNotificationsEnabled">
+                        Notificaciones por SMS
+                      </mat-slide-toggle>
+                      <p>Enviar alertas importantes por mensaje de texto</p>
+                    </div>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- Seguridad Tab -->
+        <mat-tab label="Seguridad">
+          <div class="tab-content">
+            <mat-card class="config-card">
+              <mat-card-header>
+                <mat-card-title>
+                  <mat-icon>security</mat-icon>
+                  Configuración de Seguridad
+                </mat-card-title>
+                <mat-card-subtitle>Políticas de seguridad y acceso</mat-card-subtitle>
+              </mat-card-header>
+              
+              <mat-card-content>
+                <form [formGroup]="configForm" class="config-form">
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Tiempo de Sesión (minutos)</mat-label>
+                      <input matInput type="number" formControlName="sessionTimeout" min="5">
+                      <mat-error>Ingrese un tiempo válido</mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Intentos de Login Máximos</mat-label>
+                      <input matInput type="number" formControlName="maxLoginAttempts" min="1">
+                      <mat-error>Ingrese un número válido</mat-error>
+                    </mat-form-field>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+      </mat-tab-group>
+    </div>
+  }
+</div>

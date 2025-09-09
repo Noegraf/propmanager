@@ -1,0 +1,72 @@
+<div class="debug-panel" *ngIf="isVisible" [class.expanded]="isExpanded">
+  <!-- Toggle Button -->
+  <button class="debug-toggle" (click)="togglePanel()" [matBadge]="logs.length" matBadgeColor="warn">
+    <mat-icon>bug_report</mat-icon>
+  </button>
+
+  <!-- Panel Content -->
+  <div class="debug-content" *ngIf="isExpanded">
+    <!-- Header -->
+    <div class="debug-header">
+      <h3>Debug Panel</h3>
+      <div class="debug-actions">
+        <button mat-icon-button [matMenuTriggerFor]="filterMenu">
+          <mat-icon>filter_list</mat-icon>
+        </button>
+        <button mat-icon-button (click)="exportLogs()" title="Exportar logs">
+          <mat-icon>download</mat-icon>
+        </button>
+        <button mat-icon-button (click)="clearLogs()" title="Limpiar logs">
+          <mat-icon>clear_all</mat-icon>
+        </button>
+        <button mat-icon-button (click)="togglePanel()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Menu -->
+    <mat-menu #filterMenu="matMenu">
+      <button mat-menu-item (click)="filterLogs('all')" [class.active]="selectedLevel === 'all'">
+        <mat-icon>list</mat-icon>
+        <span>Todos ({{ logs.length }})</span>
+      </button>
+      <button mat-menu-item (click)="filterLogs('error')" [class.active]="selectedLevel === 'error'">
+        <mat-icon>error</mat-icon>
+        <span>Errores ({{ getLogCount('error') }})</span>
+      </button>
+      <button mat-menu-item (click)="filterLogs('warn')" [class.active]="selectedLevel === 'warn'">
+        <mat-icon>warning</mat-icon>
+        <span>Advertencias ({{ getLogCount('warn') }})</span>
+      </button>
+      <button mat-menu-item (click)="filterLogs('info')" [class.active]="selectedLevel === 'info'">
+        <mat-icon>info</mat-icon>
+        <span>Info ({{ getLogCount('info') }})</span>
+      </button>
+      <button mat-menu-item (click)="filterLogs('debug')" [class.active]="selectedLevel === 'debug'">
+        <mat-icon>code</mat-icon>
+        <span>Debug ({{ getLogCount('debug') }})</span>
+      </button>
+    </mat-menu>
+
+    <!-- Logs List -->
+    <div class="debug-logs">
+      <div class="log-entry" 
+           *ngFor="let log of getFilteredLogs(); trackBy: trackByLogId" 
+           [class]="getLogLevelClass(log.level)">
+        <div class="log-header">
+          <span class="log-time">{{ formatTimestamp(log.timestamp) }}</span>
+          <span class="log-level">{{ log.level.toUpperCase() }}</span>
+          <span class="log-component" *ngIf="log.component">{{ log.component }}</span>
+        </div>
+        <div class="log-message">{{ log.message }}</div>
+        <pre class="log-data" *ngIf="log.data">{{ formatData(log.data) }}</pre>
+      </div>
+      
+      <div class="no-logs" *ngIf="getFilteredLogs().length === 0">
+        <mat-icon>info</mat-icon>
+        <p>No hay logs para mostrar</p>
+      </div>
+    </div>
+  </div>
+</div>

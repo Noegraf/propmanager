@@ -1,0 +1,292 @@
+// ===== PAYMENTS LIST COMPONENT STYLES =====
+// Usando variables del sistema de diseño global (styles.scss)
+
+.payments-container {
+  padding: 0;
+  background-color: var(--color-bg);
+  min-height: 100vh;
+}
+
+.header-section {
+  background: var(--color-light);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: var(--border-width) solid var(--color-gray-200);
+
+  @media (max-width: 768px) {
+    padding: var(--space-4);
+  }
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 1400px;
+    margin: 0 auto;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .title-section {
+      h1 {
+        margin: 0;
+        font-size: var(--font-size-2xl);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-carbon);
+
+        @media (max-width: 768px) {
+          font-size: var(--font-size-xl);
+        }
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: var(--space-3);
+
+      @media (max-width: 768px) {
+        justify-content: stretch;
+
+        button {
+          flex: 1;
+        }
+      }
+    }
+  }
+}
+
+.stats-section {
+  margin-bottom: var(--space-6);
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+
+    @media (max-width: 1024px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+      background: var(--color-light);
+      border-radius: var(--border-radius-lg);
+      padding: var(--space-5);
+      box-shadow: var(--shadow-sm);
+      border: var(--border-width) solid var(--color-gray-200);
+
+      .stat-content {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+
+        .stat-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: var(--border-radius);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: var(--color-carbon);
+          color: var(--color-light);
+        }
+
+        .stat-info {
+          .stat-number {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-carbon);
+            font-family: 'Inter', monospace;
+          }
+
+          .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: var(--font-weight-medium);
+          }
+        }
+      }
+
+      &.total .stat-icon {
+        background: var(--color-carbon);
+      }
+
+      &.completed .stat-icon {
+        background: var(--color-success);
+      }
+
+      &.pending .stat-icon {
+        background: var(--color-warning);
+      }
+    }
+  }
+}
+
+.filters-card {
+  background: var(--color-light);
+  border-radius: var(--border-radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  border: var(--border-width) solid var(--color-gray-200);
+
+  @media (max-width: 768px) {
+    padding: var(--space-4);
+  }
+
+  .filters-form {
+    .filters-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-4);
+
+      @media (max-width: 768px) {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+}
+
+.table-card {
+  background: var(--color-light);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: var(--border-width) solid var(--color-gray-200);
+  overflow: hidden;
+}
+
+.payments-table {
+  width: 100%;
+
+  .reservation-info {
+    .reservation-id {
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-carbon);
+      margin-bottom: var(--space-1);
+    }
+
+    .guest-name {
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
+    }
+
+    .reservation-dates {
+      font-size: var(--font-size-xs);
+      color: var(--color-muted);
+    }
+  }
+
+  .amount-info {
+    .amount {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-carbon);
+      font-family: 'Inter', monospace;
+    }
+
+    .payment-type {
+      font-size: var(--font-size-sm);
+      color: var(--color-muted);
+    }
+  }
+
+  .date-info {
+    .due-date {
+      font-weight: var(--font-weight-medium);
+      color: var(--color-carbon);
+      margin-bottom: var(--space-1);
+
+      &.overdue {
+        color: var(--color-error);
+      }
+    }
+
+    .paid-date {
+      font-size: var(--font-size-sm);
+      color: var(--color-success);
+    }
+
+    .overdue-indicator {
+      font-size: var(--font-size-xs);
+      color: var(--color-error);
+      font-weight: var(--font-weight-medium);
+    }
+  }
+
+  .method-info {
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+
+    &.completed {
+      color: var(--color-success);
+    }
+
+    &.pending {
+      color: var(--color-warning);
+    }
+
+    .no-reservation {
+      font-style: italic;
+      color: var(--color-gray-400);
+    }
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: var(--space-1);
+
+    button {
+      background: var(--color-light);
+      color: var(--color-muted);
+      border: var(--border-width) solid var(--color-gray-300);
+      border-radius: var(--border-radius);
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+
+      &:hover {
+        color: var(--color-carbon);
+        border-color: var(--color-carbon);
+      }
+
+      &.delete-action {
+        color: var(--color-error);
+        border-color: var(--color-error);
+
+        &:hover {
+          background: var(--color-error-light);
+        }
+      }
+    }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+  gap: var(--space-4);
+}

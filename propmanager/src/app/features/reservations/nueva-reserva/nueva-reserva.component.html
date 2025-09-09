@@ -1,0 +1,372 @@
+<div class="nueva-reserva-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="title-section">
+        <div class="page-icon">
+          <mat-icon>event</mat-icon>
+        </div>
+        <div class="title-content">
+
+
+
+
+          
+          <h1>{{ isEditMode ? 'Editar Reserva' : 'Nueva Reserva' }}</h1>
+<p>{{ isEditMode ? 'Modifica los detalles de la reserva' : 'Crea una nueva reserva para tu propiedad' }}</p>
+
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="back-btn" (click)="onCancel()">
+          <mat-icon>arrow_back</mat-icon>
+          Volver
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-overlay" *ngIf="loading()">
+    <div class="loading-content">
+      <mat-spinner></mat-spinner>
+      <p>Cargando datos...</p>
+    </div>
+  </div>
+
+  <!-- Form Container -->
+  <div class="form-container" *ngIf="!loading()">
+    <!-- Main Form -->
+    <div class="main-form">
+      <!-- Payment Form -->
+
+      
+
+<div [formGroup]="paymentForm" class="payment-form">
+  <div class="form-grid">
+    <div class="form-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Monto</mat-label>
+        <input matInput type="number" formControlName="amount" min="0">
+        <span matPrefix>$</span>
+      </mat-form-field>
+    </div>
+
+    <div class="form-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Método de pago</mat-label>
+        <mat-select formControlName="method">
+          <mat-option *ngFor="let method of paymentMethods" [value]="method.value">
+            <mat-icon>{{ method.icon }}</mat-icon>
+            {{ method.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="form-field">
+      <mat-form-field appearance="outline">
+        <mat-label>Concepto</mat-label>
+        <mat-select formControlName="concept">
+          <mat-option *ngFor="let concept of paymentConcepts" [value]="concept.value">
+            {{ concept.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="form-field">
+      <button type="button" mat-raised-button color="accent"
+              (click)="addPayment()" [disabled]="!paymentForm.valid">
+        <mat-icon>add</mat-icon>
+        Agregar Pago
+      </button>
+    </div>
+  </div>
+</div>
+<!-- CAMBIO CIERRE -->
+<!-- </form> -->
+
+        <!-- Property Selection -->
+        <div class="form-section">
+          <div class="section-header">
+            <h2><mat-icon>home</mat-icon> Selección de Propiedad</h2>
+            <p>Elige la propiedad para esta reserva</p>
+          </div>
+          <div class="form-grid single-column">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Propiedad</mat-label>
+              <mat-select formControlName="propertyId" (selectionChange)="onPropertyChange()">
+                <mat-option *ngFor="let property of properties()" [value]="property.id">
+                  {{ property.title }} - {{ property.location?.city ?? '' }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="reservationForm.get('propertyId')?.hasError('required')">
+                Selecciona una propiedad
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Dates and Guests -->
+        <div class="form-section">
+          <div class="section-header">
+            <h2><mat-icon>calendar_today</mat-icon> Fechas y Huéspedes</h2>
+            <p>Define las fechas de estadía y número de huéspedes</p>
+          </div>
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Fecha de entrada</mat-label>
+              <input matInput [matDatepicker]="startPicker" formControlName="startDate" [min]="minDate" [max]="maxDate">
+              <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+              <mat-datepicker #startPicker></mat-datepicker>
+              <mat-error *ngIf="reservationForm.get('startDate')?.hasError('required')">
+                Selecciona fecha de entrada
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Fecha de salida</mat-label>
+              <input matInput [matDatepicker]="endPicker" formControlName="endDate" [min]="getMinEndDate()" [max]="maxDate">
+              <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+              <mat-datepicker #endPicker></mat-datepicker>
+              <mat-error *ngIf="reservationForm.get('endDate')?.hasError('required')">
+                Selecciona fecha de salida
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Número de huéspedes</mat-label>
+              <input matInput type="number" formControlName="numberOfGuests" min="1" max="20">
+              <mat-error *ngIf="reservationForm.get('numberOfGuests')?.hasError('required')">
+                Ingresa el número de huéspedes
+              </mat-error>
+              <mat-error *ngIf="reservationForm.get('numberOfGuests')?.hasError('min')">
+                Mínimo 1 huésped
+              </mat-error>
+            </mat-form-field>
+
+            <div class="form-field" *ngIf="nights() > 0">
+              <div class="nights-info">
+                <mat-icon>nights_stay</mat-icon>
+                <span>{{ nights() }} noche(s)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guest Information -->
+        <div class="form-section">
+          <div class="section-header">
+            <h2><mat-icon>person</mat-icon> Información del Huésped</h2>
+            <p>Datos de contacto del huésped principal</p>
+          </div>
+          <div class="form-grid">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Nombre completo</mat-label>
+              <input matInput formControlName="guestName" placeholder="Nombre y apellido">
+              <mat-error *ngIf="reservationForm.get('guestName')?.hasError('required')">El nombre es requerido</mat-error>
+              <mat-error *ngIf="reservationForm.get('guestName')?.hasError('minlength')">Mínimo 2 caracteres</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="guestEmail" placeholder="correo@ejemplo.com">
+              <mat-error *ngIf="reservationForm.get('guestEmail')?.hasError('email')">Email inválido</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Teléfono</mat-label>
+              <input matInput formControlName="guestPhone" placeholder="+54 9 11 1234-5678">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Documento</mat-label>
+              <input matInput formControlName="guestDocument" placeholder="DNI, Pasaporte, etc.">
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="form-section">
+          <div class="section-header">
+            <h2><mat-icon>note</mat-icon> Información Adicional</h2>
+            <p>Solicitudes especiales y notas internas</p>
+          </div>
+          <div class="form-grid single-column">
+            <mat-form-field appearance="outline" class="form-field full-width">
+              <mat-label>Solicitudes especiales</mat-label>
+              <textarea matInput formControlName="specialRequests" rows="3" placeholder="Cuna para bebé, acceso temprano, etc."></textarea>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="form-field full-width">
+              <mat-label>Notas internas</mat-label>
+              <textarea matInput formControlName="notes" rows="3" placeholder="Notas para el equipo interno"></textarea>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Payment Section -->
+        <div class="form-section" *ngIf="pricing()">
+          <div class="section-header">
+            <h2><mat-icon>payment</mat-icon> Gestión de Pagos</h2>
+            <p>Configura los pagos para esta reserva</p>
+          </div>
+
+          <!-- Payment Form -->
+          <div class="payment-form">
+            <div class="form-grid">
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Monto</mat-label>
+                <input matInput type="number" formControlName="amount" min="0">
+                <span matPrefix>$</span>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Método de pago</mat-label>
+                <mat-select formControlName="method">
+                  <mat-option *ngFor="let method of paymentMethods" [value]="method.value">
+                    <mat-icon>{{ method.icon }}</mat-icon> {{ method.label }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="form-field">
+                <mat-label>Concepto</mat-label>
+                <mat-select formControlName="concept">
+                  <mat-option *ngFor="let concept of paymentConcepts" [value]="concept.value">
+                    {{ concept.label }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <div class="form-field">
+                <button type="button" mat-raised-button color="accent" (click)="addPayment()" [disabled]="!paymentForm.valid">
+                  <mat-icon>add</mat-icon> Agregar Pago
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment List -->
+          <div class="payments-list" *ngIf="payments().length > 0">
+            <h4>Pagos Agregados</h4>
+            <div class="payment-item" *ngFor="let payment of payments()">
+              <div class="payment-info">
+                <span class="payment-amount">{{ formatCurrency(payment.amount ?? 0) }}</span>
+                <span class="payment-method">{{ getPaymentMethodLabel(payment.method ?? '') }}</span>
+                <span class="payment-concept">{{ getPaymentConceptLabel(payment.concept ?? '') }}</span>
+              </div>
+              <button type="button" mat-icon-button color="warn" (click)="removePayment(payment.id ?? '')">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <h2><mat-icon>task</mat-icon> Tareas de la Reserva</h2>
+            <p>Gestiona las tareas asociadas a esta reserva</p>
+          </div>
+          <div class="tasks-container">
+            <div class="task-progress" *ngIf="reservationTasks().length > 0">
+              <div class="progress-info">
+                <span>Progreso: {{ completedTasks() }}/{{ reservationTasks().length }}</span>
+                <span>{{ taskProgress().toFixed(0) }}%</span>
+              </div>
+              <mat-progress-bar [value]="taskProgress()"></mat-progress-bar>
+            </div>
+            <div class="tasks-list">
+              <div class="task-item" *ngFor="let task of reservationTasks(); trackBy: trackByTaskId">
+                <mat-checkbox [checked]="task.status === 'completada'" (change)="toggleTask(task)"></mat-checkbox>
+                <input type="text" [value]="task.title ?? ''" (blur)="updateTaskTitle(task.id ?? '', $event)" class="task-title-input">
+                <button type="button" mat-icon-button color="warn" (click)="removeTask(task.id ?? '')">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </div>
+            <button type="button" mat-button (click)="addTask()">
+              <mat-icon>add</mat-icon> Agregar Tarea
+            </button>
+          </div>
+        </div>
+
+
+   
+
+
+  
+
+  
+    </div>
+
+    <!-- Sidebar Summary -->
+<div class="sidebar-summary">
+  <div class="summary-card">
+    <div class="summary-header">
+      <h2><mat-icon>receipt</mat-icon> Resumen de Reserva</h2>
+    </div>
+
+    <div class="summary-content">
+
+      <!-- === Placeholder: cuando no hay datos === -->
+      <!-- Propiedad -->
+<span class="label">{{ selectedProperty()?.title || 'Nombre de la propiedad' }}</span>
+<span class="label">{{ selectedProperty()?.location?.city || 'Ciudad' }}</span>
+
+<!-- Estadía -->
+<div class="info-row">
+  <span class="label">Noches:</span>
+  <span class="value">{{ nights() || '--' }}</span>
+</div>
+<div class="info-row">
+  <span class="label">Huéspedes:</span>
+  <span class="value">{{ reservationForm.get('numberOfGuests')?.value || '--' }}</span>
+</div>
+
+<!-- Precios -->
+<span class="value">{{ formatCurrency(pricing()?.basePrice ?? 0) }}</span>
+<span class="value">{{ formatCurrency(pricing()?.cleaningFee ?? 0) }}</span>
+<span class="value">{{ formatCurrency(pricing()?.taxes ?? 0) }}</span>
+<span class="amount">{{ formatCurrency(calculatedTotal() ?? 0) }}</span>
+
+<!-- Total -->
+<div class="total-row">
+  <span class="label">Total:</span>
+  <span class="amount">{{ pricing() ? formatCurrency(calculatedTotal()) : '--' }}</span>
+</div>
+
+
+      <!-- === Filled Summary (tu código actual) === -->
+      <ng-template #filledSummary>
+        <!-- aquí va exactamente tu código actual con *ngIf="selectedProperty() && pricing()" -->
+      </ng-template>
+
+            <!-- Form Actions -->
+        <div class="form-actions">
+          <div class="actions-left"> 
+            <button mat-button (click)="onCancel()" [disabled]="saving">
+              Cancelar
+            </button>
+          </div>
+          <div class="actions-right">
+            <mat-card-actions>
+              <button mat-raised-button 
+        color="primary" 
+        (click)="onSubmit()" 
+        [disabled]="!isFormValid() || saving">
+    <mat-spinner diameter="20" *ngIf="saving"></mat-spinner>
+    {{ saving ? 'Guardando...' : (isEditMode ? 'Actualizar' : 'Crear') }} Reserva
+</button>
+            </mat-card-actions>
+          </div>
+        </div>
+
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>

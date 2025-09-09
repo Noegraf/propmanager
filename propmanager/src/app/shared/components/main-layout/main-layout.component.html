@@ -1,0 +1,100 @@
+<div class="main-layout">
+  <mat-sidenav-container class="sidenav-container" [hasBackdrop]="isMobile()">
+    <!-- Sidebar -->
+    <mat-sidenav 
+      #sidenav 
+      [mode]="isMobile() ? 'over' : 'side'" 
+      [opened]="sidenavOpened()"
+      class="sidenav"
+      (closedStart)="closeSidenav()">
+      
+      <!-- Sidebar Header -->
+      <div class="sidenav-header">
+        <div class="logo" (click)="router.navigate(['/dashboard'])">
+          <mat-icon class="logo-icon">home</mat-icon>
+          <span class="logo-text">PropManager</span>
+        </div>
+        <button 
+          mat-icon-button 
+          class="close-btn" 
+          (click)="closeSidenav()"
+          *ngIf="isMobile()"
+          aria-label="Cerrar menú">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="sidenav-nav">
+        <div 
+          *ngFor="let item of menuItems(); trackBy: trackByRoute"
+          class="nav-item" 
+          [class.active]="isRouteActive(item.route)"
+          [class.disabled]="item.disabled"
+          (click)="navigateToItem(item)">
+          
+          <div class="nav-link">
+            <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+            <span class="nav-label">{{ item.label }}</span>
+            
+            <span *ngIf="item.badge && item.badge > 0" class="nav-badge">{{ item.badge }}</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidenav-footer">
+        <button 
+          mat-button 
+          class="debug-toggle" 
+          (click)="toggleDebugPanel()"
+          matTooltip="Panel de depuración">
+          <mat-icon>bug_report</mat-icon>
+          <span>Debug</span>
+        </button>
+      </div>
+    </mat-sidenav>
+
+    <!-- Main Content -->
+    <mat-sidenav-content class="main-content">
+      <!-- Top Toolbar -->
+      <mat-toolbar class="toolbar">
+        <button 
+          mat-icon-button 
+          (click)="toggleSidenav()"
+          aria-label="Abrir menú"
+          class="menu-toggle">
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <span class="toolbar-spacer"></span>
+
+        
+      </mat-toolbar>
+
+      <!-- Page Content -->
+      <div class="page-content">
+        <router-outlet></router-outlet>
+      </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+
+  <!-- Debug Panel -->
+  <div *ngIf="showDebugPanel()" class="debug-panel">
+    <div class="debug-header">
+      <h3>Debug Panel</h3>
+      <button mat-icon-button (click)="toggleDebugPanel()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="debug-content">
+      <p><strong>Ruta actual:</strong> {{ currentRoute() }}</p>
+      <p><strong>Usuario:</strong> {{ getUserDisplayName() }}</p>
+      <p><strong>Reservas pendientes:</strong> {{ pendingReservations() }}</p>
+      <p><strong>Pagos pendientes:</strong> {{ pendingPayments() }}</p>
+      <p><strong>Tareas pendientes:</strong> {{ pendingTasks() }}</p>
+      <p><strong>Menú abierto:</strong> {{ sidenavOpened() ? 'Sí' : 'No' }}</p>
+      <p><strong>Es móvil:</strong> {{ isMobile() ? 'Sí' : 'No' }}</p>
+    </div>
+  </div>
+</div>

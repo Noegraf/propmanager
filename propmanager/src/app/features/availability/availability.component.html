@@ -1,0 +1,287 @@
+<div class="availability-container">
+  <!-- Header -->
+  <div class="page-header">
+    <h1>Disponibilidad</h1>
+    <p>Gestiona la disponibilidad de tus propiedades y busca fechas libres</p>
+  </div>
+
+  <!-- Search Section -->
+  <mat-card class="search-card">
+    <mat-card-header>
+      <mat-card-title>Buscar Disponibilidad</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form">
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha de entrada</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha de salida</mat-label>
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+            <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Huéspedes</mat-label>
+            <input matInput type="number" formControlName="guests" min="1">
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Tipo de propiedad</mat-label>
+            <mat-select formControlName="propertyType">
+              <mat-option value="">Todas</mat-option>
+              <mat-option value="apartamento">Apartamento</mat-option>
+              <mat-option value="casa">Casa</mat-option>
+              <mat-option value="villa">Villa</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Rango de precio</mat-label>
+            <mat-select formControlName="priceRange">
+              <mat-option value="">Todos los precios</mat-option>
+              <mat-option value="0-5000">Hasta $5,000</mat-option>
+              <mat-option value="5000-10000">$5,000 - $10,000</mat-option>
+              <mat-option value="10000-20000">$10,000 - $20,000</mat-option>
+              <mat-option value="20000-">Más de $20,000</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit" [disabled]="!searchForm.valid || loadingSearch()">
+            <mat-icon>search</mat-icon>
+            Buscar
+          </button>
+          <button mat-button type="button" (click)="clearSearch()">
+            <mat-icon>clear</mat-icon>
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Search Results -->
+  @if (searchResults().length > 0) {
+    <div class="search-results">
+      <h2>Resultados de búsqueda ({{ searchResults().length }})</h2>
+      
+      <div class="results-grid">
+        @for (result of searchResults(); track result.property.id) {
+          <mat-card class="result-card" [class.unavailable]="!result.isAvailable">
+            <mat-card-header>
+              <mat-card-title>{{ result.property.title }}</mat-card-title>
+              <mat-card-subtitle>{{ result.property.location.city }}</mat-card-subtitle>
+            </mat-card-header>
+            
+            <mat-card-content>
+              <div class="property-info">
+                <div class="info-item">
+                  <mat-icon>people</mat-icon>
+                  <span>{{ result.property.maxGuests }} huéspedes</span>
+                </div>
+                <div class="info-item">
+                  <mat-icon>bed</mat-icon>
+                  <span>{{ result.property.bedrooms }} habitaciones</span>
+                </div>
+              </div>
+
+              @if (result.isAvailable) {
+                <div class="pricing-breakdown">
+                  <div class="price-item">
+                    <span>Precio base:</span>
+                    <span>{{ formatCurrency(result.priceBreakdown.basePrice) }}</span>
+                  </div>
+                  <div class="price-item">
+                    <span>Limpieza:</span>
+                    <span>{{ formatCurrency(result.priceBreakdown.cleaningFee) }}</span>
+                  </div>
+                  <div class="price-item">
+                    <span>Comisión:</span>
+                    <span>{{ formatCurrency(result.priceBreakdown.serviceFee) }}</span>
+                  </div>
+                  <div class="price-item total">
+                    <strong>Total: {{ formatCurrency(result.priceBreakdown.total) }}</strong>
+                  </div>
+                </div>
+              } @else {
+                <div class="unavailable-info">
+                  <mat-icon color="warn">event_busy</mat-icon>
+                  <span>No disponible en estas fechas</span>
+                  @if (result.conflictDates) {
+                    <small>Conflictos: {{ result.conflictDates.join(', ') }}</small>
+                  }
+                </div>
+              }
+            </mat-card-content>
+
+            <mat-card-actions>
+              @if (result.isAvailable) {
+                <button mat-raised-button color="primary" 
+                        (click)="createReservation(result.property.id!)">
+                  Reservar
+                </button>
+              }
+              <button mat-button (click)="viewPropertyDetails(result.property.id!)">Ver detalles</button>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Calendar Section -->
+  <div class="calendar-section">
+    <div class="calendar-container">
+      <mat-card class="calendar-card">
+        <mat-card-header>
+          <div class="calendar-header">
+            <button mat-icon-button (click)="previousMonth()">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <h2>{{ currentMonth() }}</h2>
+            <button mat-icon-button (click)="nextMonth()">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="calendar-grid">
+            <!-- Weekday headers -->
+            @for (day of weekdays; track day) {
+              <div class="weekday-header">{{ day }}</div>
+            }
+
+            <!-- Calendar days -->
+            @for (day of calendarData(); track day.date.getTime()) {
+              <div 
+                class="{{ getDayClass(day) }}"
+                (click)="onDateSelect(day)"
+                [matTooltip]="formatDate(day.date)"
+              >
+                <span class="day-number">{{ day.date.getDate() }}</span>
+                <span class="check-in-indicator" *ngIf="hasCheckIn(day)"></span>
+                <span class="check-out-indicator" *ngIf="hasCheckOut(day)"></span>
+              </div>
+            }
+          </div>
+
+          <!-- Calendar Legend -->
+          <div class="calendar-legend">
+            <div class="legend-item">
+              <span class="legend-color available"></span>
+              <span>Disponible</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color occupied"></span>
+              <span>Ocupado</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color checkin"></span>
+              <span>Check-in</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-color checkout"></span>
+              <span>Check-out</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Selected Date Events -->
+      <mat-card class="events-card">
+        <mat-card-header>
+          <mat-card-title>Eventos para {{ formatDate(selectedDate()) }}</mat-card-title>
+          <mat-card-subtitle>
+            {{ selectedDateEvents().checkIns.length + selectedDateEvents().checkOuts.length }} evento(s) programado(s)
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="events-content" *ngIf="selectedDateEvents().checkIns.length + selectedDateEvents().checkOuts.length > 0; else noEvents"> 
+            <!-- Check-ins -->
+            <div class="event-section" *ngIf="selectedDateEvents().checkIns.length > 0">
+              <h4>
+                <mat-icon color="primary">login</mat-icon>
+                Check-ins ({{ selectedDateEvents().checkIns.length }})
+              </h4>
+              <div class="event-list">
+                <div class="event-item" *ngFor="let reservation of selectedDateEvents().checkIns">
+                  <div class="event-info">
+                    <strong>{{ reservation.guestInfo.name }}</strong>
+                    <span>{{ reservation.guests }} huéspedes</span>
+                  </div>
+                  <button mat-icon-button (click)="viewPropertyDetails(reservation.propertyId)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Check-outs -->
+            <div class="event-section" *ngIf="selectedDateEvents().checkOuts.length > 0">
+              <h4>
+                <mat-icon color="accent">logout</mat-icon>
+                Check-outs ({{ selectedDateEvents().checkOuts.length }})
+              </h4>
+              <div class="event-list">
+                <div class="event-item" *ngFor="let reservation of selectedDateEvents().checkOuts">
+                  <div class="event-info">
+                    <strong>{{ reservation.guestInfo.name }}</strong>
+                    <span>{{ reservation.guests }} huéspedes</span>
+                  </div>
+                  <button mat-icon-button (click)="viewPropertyDetails(reservation.propertyId)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noEvents>
+            <div class="no-events">
+              <mat-icon>event_available</mat-icon>
+              <p>No hay eventos programados para esta fecha</p>
+            </div>
+          </ng-template>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Today's Stats -->
+    <div class="stats-sidebar">
+      <mat-card class="stat-card">
+        <mat-icon color="primary">login</mat-icon>
+        <h3>{{ todayStats().checkIns }}</h3>
+        <p>Check-ins hoy</p>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon color="accent">logout</mat-icon>
+        <h3>{{ todayStats().checkOuts }}</h3>
+        <p>Check-outs hoy</p>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon color="warn">task</mat-icon>
+        <h3>{{ todayStats().tasks }}</h3>
+        <p>Tareas pendientes</p>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon>event</mat-icon>
+        <h3>{{ todayStats().upcoming }}</h3>
+        <p>Próximos eventos</p>
+      </mat-card>
+    </div>
+  </div>
+</div>

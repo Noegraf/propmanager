@@ -1,0 +1,368 @@
+.task-list-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  
+  .header-content {
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+    
+    .subtitle {
+      margin: 0;
+      color: var(--gray-600);
+      font-size: 16px;
+    }
+  }
+  
+  .header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+  
+  .stat-card {
+    .stat-content {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        mat-icon {
+          font-size: 24px;
+          width: 24px;
+          height: 24px;
+          color: white;
+        }
+        
+        &.total {
+          background: var(--primary-600);
+        }
+        
+        &.pending {
+          background: var(--warning-600);
+        }
+        
+        &.progress {
+          background: var(--primary-500);
+        }
+        
+        &.completed {
+          background: var(--success-600);
+        }
+        
+        &.overdue {
+          background: var(--error-600);
+        }
+      }
+      
+      .stat-info {
+        h3 {
+          margin: 0 0 4px 0;
+          font-size: 24px;
+          font-weight: 600;
+          color: var(--gray-900);
+        }
+        
+        p {
+          margin: 0;
+          color: var(--gray-600);
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+.filters-card {
+  margin-bottom: 24px;
+  
+  .filters-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    
+    .search-field {
+      flex: 1;
+      min-width: 250px;
+    }
+    
+    mat-form-field {
+      min-width: 120px;
+    }
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  gap: 16px;
+  
+  p {
+    color: var(--gray-600);
+    margin: 0;
+  }
+}
+
+.error-card {
+  .error-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+    
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+    }
+    
+    p {
+      margin: 0;
+      color: var(--gray-600);
+    }
+  }
+}
+
+.table-card {
+  .table-container {
+    overflow-x: auto;
+    
+    .tasks-table {
+      width: 100%;
+      
+      .task-title-cell {
+        .task-info {
+          h4 {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--gray-900);
+          }
+          
+          p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--gray-600);
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+      }
+      
+      .type-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+          color: var(--gray-600);
+        }
+      }
+      
+      .status-chip, .priority-chip {
+        color: white !important;
+        font-size: 12px;
+        font-weight: 500;
+        min-height: 24px;
+      }
+      
+      .due-date-cell {
+        .overdue {
+          color: var(--error-600);
+          font-weight: 500;
+        }
+        
+        .overdue-text {
+          color: var(--error-600);
+          font-weight: 500;
+        }
+        
+        small {
+          display: block;
+          color: var(--gray-500);
+          font-size: 12px;
+        }
+      }
+      
+      .no-date {
+        color: var(--gray-400);
+        font-style: italic;
+      }
+      
+      .progress-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 100px;
+        
+        .task-progress {
+          height: 6px;
+          border-radius: 3px;
+        }
+        
+        .progress-text {
+          font-size: 12px;
+          color: var(--gray-600);
+          text-align: center;
+        }
+      }
+      
+      .no-checklist {
+        color: var(--gray-400);
+        font-style: italic;
+        font-size: 12px;
+      }
+      
+      .actions-cell {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      
+      .overdue-row {
+        background-color: var(--error-50);
+        
+        &:hover {
+          background-color: var(--error-100);
+        }
+      }
+      
+      .completed-row {
+        opacity: 0.7;
+        
+        .task-title-cell h4 {
+          text-decoration: line-through;
+        }
+      }
+    }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: var(--gray-400);
+    margin-bottom: 16px;
+  }
+  
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    color: var(--gray-700);
+  }
+  
+  p {
+    margin: 0 0 24px 0;
+    color: var(--gray-600);
+    max-width: 400px;
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .task-list-container {
+    padding: 16px;
+  }
+  
+  .page-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+    
+    .header-actions {
+      justify-content: flex-end;
+    }
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  
+  .filters-row {
+    flex-direction: column;
+    align-items: stretch;
+    
+    .search-field {
+      min-width: unset;
+    }
+    
+    mat-form-field {
+      min-width: unset;
+    }
+  }
+  
+  .tasks-table {
+    .task-title-cell .task-info p {
+      max-width: 200px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stat-card .stat-content {
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+    
+    .stat-info h3 {
+      font-size: 20px;
+    }
+  }
+}

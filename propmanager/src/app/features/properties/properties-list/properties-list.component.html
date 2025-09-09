@@ -1,0 +1,223 @@
+<div class="properties-container">
+  <!-- Header -->
+  <div class="header-section">
+    <div class="title-section">
+      <h1>Propiedades</h1>
+      <p class="subtitle">Gestiona todas tus propiedades desde aquí</p>
+    </div>
+    <div class="actions-section">
+      <button mat-raised-button color="primary" (click)="navigateToProperties()">
+        <mat-icon>add</mat-icon>
+        Nueva Propiedad
+      </button>
+    </div>
+  </div>
+
+
+
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon">
+            <mat-icon>home</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>{{ totalProperties }}</h3>
+            <p>Total Propiedades</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon available">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>{{ availableProperties }}</h3>
+            <p>Disponibles</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon occupied">
+            <mat-icon>event_busy</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>{{ occupiedProperties }}</h3>
+            <p>Ocupadas</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <mat-form-field appearance="outline">
+      <mat-label>Buscar propiedades</mat-label>
+      <input matInput placeholder="Nombre, dirección..." [(ngModel)]="searchTerm" (input)="applyFilters()">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo</mat-label>
+      <mat-select [(ngModel)]="selectedType" (selectionChange)="applyFilters()">
+        <mat-option value="">Todos</mat-option>
+        <mat-option *ngFor="let type of propertyTypes" [value]="type.value">
+          {{ type.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Estado</mat-label>
+      <mat-select [(ngModel)]="selectedStatus" (selectionChange)="applyFilters()">
+        <mat-option value="">Todos</mat-option>
+        <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+          {{ status.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <!-- Properties Grid -->
+  <div class="properties-grid" *ngIf="filteredProperties.length > 0">
+    <div *ngFor="let property of filteredProperties" class="property-item">
+      <mat-card class="property-card">
+        <div class="property-image-container">
+          <div class="property-image-placeholder">
+            <mat-icon>home</mat-icon>
+          </div>
+          <div class="property-status" [ngClass]="property.status">
+            {{ getStatusLabel(property.status) }}
+          </div>
+        </div>
+
+        <mat-card-content class="property-content">
+          <div class="property-header">
+            <h3 class="property-name">{{ property.title }}</h3>
+            <div class="property-type">
+              <mat-icon>{{ getPropertyIcon(property.type) }}</mat-icon>
+              <span>{{ getTypeLabel(property.type) }}</span>
+            </div>
+          </div>
+
+          <div class="property-location" *ngIf="property.location">
+            <mat-icon>location_on</mat-icon>
+            <span>
+              {{ property.location.address || 'Dirección no especificada' }}
+              <span *ngIf="property.location.city">, {{ property.location.city }}</span>
+            </span>
+          </div>
+
+          <div class="property-details">
+            <div class="detail-item">
+              <mat-icon>bed</mat-icon>
+              <span>{{ property.bedrooms || 0 }} habitaciones</span>
+            </div>
+            <div class="detail-item">
+              <mat-icon>bathtub</mat-icon>
+              <span>{{ property.bathrooms || 0 }} baños</span>
+            </div>
+            <div class="detail-item">
+              <mat-icon>straighten</mat-icon>
+              <span>{{ property.area || 0 }}m²</span>
+            </div>
+          </div>
+
+          <div class="property-pricing">
+            <div class="base-price">
+              <span class="price">
+                {{ formatCurrency(property.pricing.basePrice || 0) }}
+              </span>
+              <span class="period">/noche</span>
+            </div>
+          </div>
+
+          <div class="property-amenities" *ngIf="property.amenities && property.amenities.length > 0">
+            <div class="amenities-list">
+              <mat-chip-listbox>
+                <mat-chip *ngFor="let amenity of property.amenities.slice(0, 3)">
+                  {{ amenity.name || amenity }}
+                </mat-chip>
+                <mat-chip *ngIf="property.amenities.length > 3">
+                  +{{ property.amenities.length - 3 }} más
+                </mat-chip>
+              </mat-chip-listbox>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions class="property-actions">
+          <button mat-button [routerLink]="['/properties', property.id]">
+            <mat-icon>visibility</mat-icon>
+            Ver Detalles
+          </button>
+          <button mat-button [routerLink]="['/properties', property.id, 'edit']">
+            <mat-icon>edit</mat-icon>
+            Editar
+          </button>
+          <button mat-button [routerLink]="['/reservations/new']" [queryParams]="{propertyId: property.id}">
+            <mat-icon>event</mat-icon>
+            Reservar
+          </button>
+          <button mat-icon-button [matMenuTriggerFor]="propertyMenu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #propertyMenu="matMenu">
+            <button mat-menu-item (click)="duplicateProperty(property)">
+              <mat-icon>content_copy</mat-icon>
+              <span>Duplicar</span>
+            </button>
+            <button mat-menu-item (click)="archiveProperty(property)">
+              <mat-icon>archive</mat-icon>
+              <span>Archivar</span>
+            </button>
+            <button mat-menu-item (click)="deleteProperty(property)" class="delete-action">
+              <mat-icon>delete</mat-icon>
+              <span>Eliminar</span>
+            </button>
+          </mat-menu>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredProperties.length === 0 && !loading">
+    <div class="empty-content">
+      <mat-icon class="empty-icon">home_outlined</mat-icon>
+      <h3>No se encontraron propiedades</h3>
+      <p *ngIf="searchTerm || selectedType || selectedStatus">
+        Intenta ajustar los filtros de búsqueda
+      </p>
+      <p *ngIf="!searchTerm && !selectedType && !selectedStatus">
+        Comienza agregando tu primera propiedad
+      </p>
+      <button mat-raised-button color="primary" (click)="navigateToProperties()">
+        <mat-icon>add</mat-icon>
+        Agregar Propiedad
+      </button>
+
+
+
+
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <mat-spinner></mat-spinner>
+    <p>Cargando propiedades...</p>
+  </div>
+</div>

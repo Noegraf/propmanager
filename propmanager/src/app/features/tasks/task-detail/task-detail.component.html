@@ -1,0 +1,164 @@
+<div class="task-detail-container" *ngIf="!loading(); else loadingTemplate">
+  <div class="task-header" *ngIf="task()">
+    <div class="header-content">
+      <div class="task-title-section">
+        <h1>{{ task()!.title }}</h1>
+        <div class="task-badges">
+          <mat-chip [style.background-color]="getStatusColor(task()!.status)">
+            {{ getStatusLabel(task()!.status) }}
+          </mat-chip>
+          <mat-chip [style.background-color]="getPriorityColor(task()!.priority)">
+            {{ getPriorityLabel(task()!.priority) }}
+          </mat-chip>
+          <mat-chip *ngIf="isOverdue()" color="warn">
+            Vencida
+          </mat-chip>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button mat-icon-button [matMenuTriggerFor]="menu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="editTask()">
+            <mat-icon>edit</mat-icon>
+            <span>Editar</span>
+          </button>
+          <button mat-menu-item (click)="duplicateTask()">
+            <mat-icon>content_copy</mat-icon>
+            <span>Duplicar</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="deleteTask()" class="warn-menu-item">
+            <mat-icon>delete</mat-icon>
+            <span>Eliminar</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+
+    <div class="task-meta">
+      <div class="meta-item">
+        <mat-icon>{{ getTypeIcon(task()!.type) }}</mat-icon>
+        <span>{{ getTypeLabel(task()!.type) }}</span>
+      </div>
+      <div class="meta-item">
+        <mat-icon>schedule</mat-icon>
+        <span>Vence: {{ formatDate(task()!.dueDate) }}</span>
+      </div>
+      <div class="meta-item" *ngIf="task()!.assignedTo">
+        <mat-icon>person</mat-icon>
+        <span>{{ task()!.assignedTo }}</span>
+      </div>
+      <div class="meta-item" *ngIf="task()!.estimatedDuration">
+        <mat-icon>timer</mat-icon>
+        <span>{{ task()!.estimatedDuration }} min estimados</span>
+      </div>
+      <div class="meta-item" *ngIf="task()!.actualDuration">
+        <mat-icon>hourglass_full</mat-icon>
+        <span>{{ task()!.actualDuration }} min reales</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="task-content" *ngIf="task()">
+    <div class="content-grid">
+      <!-- Task Details -->
+      <mat-card class="detail-card">
+        <mat-card-header>
+          <mat-card-title>Detalles de la Tarea</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-section" *ngIf="task()!.description">
+            <h3>Descripción</h3>
+            <p>{{ task()!.description }}</p>
+          </div>
+
+          <div class="detail-section" *ngIf="property()">
+            <h3>Propiedad</h3>
+            <p>{{ property()!.title }}</p>
+          </div>
+
+          <div class="detail-section" *ngIf="reservation()">
+            <h3>Reserva</h3>
+            <p>{{ getReservationName(task()!.reservationId!) }}</p>
+          </div>
+
+          <div class="detail-section" *ngIf="task()!.notes">
+            <h3>Notas</h3>
+            <p>{{ task()!.notes }}</p>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Checklist -->
+      <mat-card class="checklist-card" *ngIf="task()!.checklist && task()!.checklist!.length > 0">
+        <mat-card-header>
+          <mat-card-title>Lista de Verificación</mat-card-title>
+          <div class="progress-info">
+            <span>{{ getCompletedItems() }} de {{ task()!.checklist!.length }}</span>
+            <mat-progress-bar 
+              [value]="getProgressPercentage()" 
+              [color]="getProgressColor(getProgressPercentage())">
+            </mat-progress-bar>
+          </div>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="checklist-items">
+            <div class="checklist-item" *ngFor="let item of task()!.checklist; let i = index">
+              <mat-checkbox 
+                [checked]="item.completed"
+                (change)="toggleChecklistItem(i)"
+                [disabled]="task()!.status === 'completada'">
+                {{ item.description }}
+              </mat-checkbox>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Actions -->
+      <mat-card class="actions-card">
+        <mat-card-header>
+          <mat-card-title>Acciones</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="action-buttons">
+            <button 
+              mat-raised-button 
+              color="primary" 
+              (click)="completeTask()"
+              [disabled]="task()!.status === 'completada'">
+              <mat-icon>check_circle</mat-icon>
+              Completar Tarea
+            </button>
+            
+            <button mat-stroked-button (click)="editTask()">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </button>
+            
+            <button mat-stroked-button (click)="goBack()">
+              <mat-icon>arrow_back</mat-icon>
+              Volver
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingTemplate>
+  <div class="loading-container">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+    <p>Cargando tarea...</p>
+  </div>
+</ng-template>
+
+<div class="error-container" *ngIf="error()">
+  <mat-icon color="warn">error</mat-icon>
+  <p>{{ error() }}</p>
+  <button mat-raised-button (click)="goBack()">Volver</button>
+</div>

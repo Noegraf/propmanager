@@ -1,0 +1,260 @@
+<div class="payments-container">
+  <!-- Header -->
+  <div class="header-section">
+    <div class="header-content">
+      <div class="title-section">
+        <h1>
+          <mat-icon>payment</mat-icon>
+          Gestión de Pagos
+        </h1>
+        <p>Administra todos los pagos y transacciones</p>
+      </div>
+      <div class="header-actions">
+        <button mat-stroked-button (click)="exportPayments()">
+          <mat-icon>download</mat-icon>
+          Exportar
+        </button>
+        <button mat-raised-button color="primary" routerLink="/pagos/nuevo">
+          <mat-icon>add</mat-icon>
+          Nuevo Pago
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon total">receipt</mat-icon>
+            <div class="stat-info">
+              <div class="stat-number">{{ totalStats().total }}</div>
+              <div class="stat-label">Total Pagos</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon pending">schedule</mat-icon>
+            <div class="stat-info">
+              <div class="stat-number">{{ totalStats().pending }}</div>
+              <div class="stat-label">Pendientes</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon completed">check_circle</mat-icon>
+            <div class="stat-info">
+              <div class="stat-number">{{ totalStats().completed }}</div>
+              <div class="stat-label">Completados</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon amount">attach_money</mat-icon>
+            <div class="stat-info">
+              <div class="stat-number">{{ formatCurrency(totalStats().totalAmount) }}</div>
+              <div class="stat-label">Monto Total</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <form [formGroup]="filtersForm" class="filters-form">
+        <div class="filters-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Buscar</mat-label>
+            <input matInput formControlName="search" placeholder="Huésped o ID de reserva">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Estado</mat-label>
+            <mat-select formControlName="status">
+              <mat-option value="">Todos</mat-option>
+              <mat-option *ngFor="let status of paymentStatuses" [value]="status.value">
+                {{ status.label }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Método</mat-label>
+            <mat-select formControlName="method">
+              <mat-option value="">Todos</mat-option>
+              <mat-option *ngFor="let method of paymentMethods" [value]="method.value">
+                {{ method.label }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Desde</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Hasta</mat-label>
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+            <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+          </mat-form-field>
+
+          <button mat-stroked-button (click)="clearFilters()">
+            <mat-icon>clear</mat-icon>
+            Limpiar
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Payments Table -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Cargando pagos...</p>
+    </div>
+  } @else if (filteredPayments().length === 0) {
+    <div class="empty-state">
+      <mat-icon>payment</mat-icon>
+      <h3>No se encontraron pagos</h3>
+      <p>Intenta ajustar los filtros o registra un nuevo pago</p>
+      <button mat-raised-button color="primary" routerLink="/pagos/nuevo">
+        <mat-icon>add</mat-icon>
+        Registrar Pago
+      </button>
+    </div>
+  } @else {
+    <mat-card class="table-card">
+      <mat-table [dataSource]="filteredPayments()" class="payments-table" matSort>
+        <!-- Reservation Column -->
+        <ng-container matColumnDef="reservation">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>Reserva</mat-header-cell>
+          <mat-cell *matCellDef="let payment">
+            @if (payment.reservation) {
+              <div class="reservation-info">
+                <div class="guest-name">{{ payment.reservation.guestInfo.name }}</div>
+                <div class="reservation-id">ID: {{ payment.reservation.id }}</div>
+                <div class="reservation-dates">
+                  {{ formatDate(payment.reservation.startDate) }} - 
+                  {{ formatDate(payment.reservation.endDate) }}
+                </div>
+              </div>
+            } @else {
+              <div class="no-reservation">
+                <span>{{ payment.description || 'Pago directo' }}</span>
+              </div>
+            }
+          </mat-cell>
+        </ng-container>
+
+        <!-- Amount Column -->
+        <ng-container matColumnDef="amount">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
+          <mat-cell *matCellDef="let payment">
+            <div class="amount-info">
+              <div class="amount">{{ formatCurrency(payment.amount) }}</div>
+              @if (payment.type) {
+                <div class="payment-type">{{ payment.type }}</div>
+              }
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Method Column -->
+        <ng-container matColumnDef="method">
+          <mat-header-cell *matHeaderCellDef>Método</mat-header-cell>
+          <mat-cell *matCellDef="let payment">
+            <div class="method-info">
+              <mat-icon>{{ getMethodIcon(payment.method) }}</mat-icon>
+              <span>{{ payment.method | titlecase }}</span>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+          <mat-cell *matCellDef="let payment">
+            <mat-chip [color]="getStatusColor(payment.status)" selected>
+              {{ payment.status | titlecase }}
+            </mat-chip>
+            @if (isOverdue(payment)) {
+              <div class="overdue-indicator">
+                <mat-icon>warning</mat-icon>
+                <span>Vencido</span>
+              </div>
+            }
+          </mat-cell>
+        </ng-container>
+
+        <!-- Due Date Column -->
+        <ng-container matColumnDef="dueDate">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>Vencimiento</mat-header-cell>
+          <mat-cell *matCellDef="let payment">
+            <div class="date-info" [class.overdue]="isOverdue(payment)">
+              <div class="due-date">{{ formatDate(payment.dueDate) }}</div>
+              @if (payment.paidDate) {
+                <div class="paid-date">Pagado: {{ formatDate(payment.paidDate) }}</div>
+              }
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
+          <mat-cell *matCellDef="let payment">
+            <div class="action-buttons">
+              @if (payment.status === 'pendiente') {
+                <button mat-button color="primary" (click)="markAsPaid(payment.id)">
+                  <mat-icon>check</mat-icon>
+                  Marcar Pagado
+                </button>
+              }
+              
+              <button mat-icon-button [matMenuTriggerFor]="paymentMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #paymentMenu="matMenu">
+                <button mat-menu-item (click)="editPayment(payment.id)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Editar</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="deletePayment(payment.id)" class="delete-action">
+                  <mat-icon>delete</mat-icon>
+                  <span>Eliminar</span>
+                </button>
+              </mat-menu>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+        <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+      </mat-table>
+    </mat-card>
+  }
+</div>

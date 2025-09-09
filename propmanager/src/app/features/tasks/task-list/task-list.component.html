@@ -1,0 +1,332 @@
+<div class="task-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Gestión de Tareas</h1>
+      <p class="subtitle">Administra todas las tareas de tus propiedades</p>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="createTask()">
+        <mat-icon>add</mat-icon>
+        Nueva Tarea
+      </button>
+      <button mat-icon-button (click)="refreshTasks()" matTooltip="Actualizar">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="!loading()">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon total">
+            <mat-icon>task_alt</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>{{ taskStats().total }}</h3>
+            <p>Total de Tareas</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon pending">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>{{ taskStats().pending }}</h3>
+            <p>Pendientes</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon progress">
+            <mat-icon>hourglass_empty</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>{{ taskStats().inProgress }}</h3>
+            <p>En Progreso</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon completed">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>{{ taskStats().completed }}</h3>
+            <p>Completadas</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card" *ngIf="taskStats().overdue > 0">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-icon overdue">
+            <mat-icon>warning</mat-icon>
+          </div>
+          <div class="stat-info">
+            <h3>{{ taskStats().overdue }}</h3>
+            <p>Vencidas</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Buscar tareas</mat-label>
+          <input 
+            matInput 
+            [value]="searchTerm()"
+            (input)="onSearchChange(getInputValue($event))"
+            placeholder="Buscar por título, descripción o tipo">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Estado</mat-label>
+          <mat-select [value]="statusFilter()" (selectionChange)="onStatusFilterChange($event.value)">
+            <mat-option *ngFor="let option of statusOptions" [value]="option.value">
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Prioridad</mat-label>
+          <mat-select [value]="priorityFilter()" (selectionChange)="onPriorityFilterChange($event.value)">
+            <mat-option *ngFor="let option of priorityOptions" [value]="option.value">
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo</mat-label>
+          <mat-select [value]="typeFilter()" (selectionChange)="onTypeFilterChange($event.value)">
+            <mat-option *ngFor="let option of typeOptions" [value]="option.value">
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-stroked-button (click)="clearFilters()">
+          <mat-icon>clear</mat-icon>
+          Limpiar
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading()">
+    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+    <p>Cargando tareas...</p>
+  </div>
+
+  <!-- Error State -->
+  <mat-card class="error-card" *ngIf="error()">
+    <mat-card-content>
+      <div class="error-content">
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-raised-button color="primary" (click)="refreshTasks()">
+          Reintentar
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Tasks Table -->
+  <mat-card class="table-card" *ngIf="!loading() && !error()">
+    <mat-card-header>
+      <mat-card-title>
+        Tareas ({{ filteredTasks().length }})
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="filteredTasks()" class="tasks-table" matSort>
+          <!-- Title Column -->
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
+            <td mat-cell *matCellDef="let task">
+              <div class="task-title-cell">
+                <div class="task-info">
+                  <h4>{{ task.title }}</h4>
+                  <p *ngIf="task.description">{{ task.description }}</p>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Type Column -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</th>
+            <td mat-cell *matCellDef="let task">
+              <div class="type-cell">
+                <mat-icon>{{ getTypeIcon(task.type) }}</mat-icon>
+                <span>{{ task.type | titlecase }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Estado</th>
+            <td mat-cell *matCellDef="let task">
+              <mat-chip 
+                [style.background-color]="getStatusColor(task.status)"
+                class="status-chip">
+                {{ task.status | titlecase }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Priority Column -->
+          <ng-container matColumnDef="priority">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Prioridad</th>
+            <td mat-cell *matCellDef="let task">
+              <mat-chip 
+                [style.background-color]="getPriorityColor(task.priority)"
+                class="priority-chip">
+                {{ task.priority | titlecase }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Due Date Column -->
+          <ng-container matColumnDef="dueDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha Límite</th>
+            <td mat-cell *matCellDef="let task">
+              <div class="due-date-cell" *ngIf="task.dueDate">
+                <span [class.overdue]="isOverdue(task)">
+                  {{ formatDate(task.dueDate) }}
+                </span>
+                <small *ngIf="getDaysUntilDue(task) >= 0 && !isOverdue(task)">
+                  ({{ getDaysUntilDue(task) }} días)
+                </small>
+                <small *ngIf="isOverdue(task)" class="overdue-text">
+                  ({{ Math.abs(getDaysUntilDue(task)) }} días vencida)
+                </small>
+              </div>
+              <span *ngIf="!task.dueDate" class="no-date">Sin fecha</span>
+            </td>
+          </ng-container>
+
+          <!-- Progress Column -->
+          <ng-container matColumnDef="progress">
+            <th mat-header-cell *matHeaderCellDef>Progreso</th>
+            <td mat-cell *matCellDef="let task">
+              <div class="progress-cell" *ngIf="task.checklist && task.checklist.length > 0">
+                <mat-progress-bar 
+                  mode="determinate" 
+                  [value]="getTaskProgress(task)"
+                  class="task-progress">
+                </mat-progress-bar>
+                <span class="progress-text">
+                  {{ getCompletedChecklistItems(task) }}/{{ task.checklist.length }}
+                </span>
+              </div>
+              <span *ngIf="!task.checklist || task.checklist.length === 0" class="no-checklist">
+                Sin checklist
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Acciones</th>
+            <td mat-cell *matCellDef="let task">
+              <div class="actions-cell">
+                <button 
+                  mat-icon-button 
+                  [routerLink]="['/tareas', task.id]"
+                  matTooltip="Ver detalles">
+                  <mat-icon>visibility</mat-icon>
+                </button>
+                
+                <button 
+                  mat-icon-button 
+                  (click)="editTask(task)"
+                  matTooltip="Editar">
+                  <mat-icon>edit</mat-icon>
+                </button>
+
+                <button 
+                  mat-icon-button 
+                  (click)="completeTask(task)"
+                  *ngIf="task.status !== 'completado'"
+                  matTooltip="Completar"
+                  color="primary">
+                  <mat-icon>check</mat-icon>
+                </button>
+
+                <button 
+                  mat-icon-button 
+                  [matMenuTriggerFor]="taskMenu"
+                  matTooltip="Más opciones">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #taskMenu="matMenu">
+                  <button mat-menu-item (click)="deleteTask(task)">
+                    <mat-icon color="warn">delete</mat-icon>
+                    <span>Eliminar</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+              [class.overdue-row]="isOverdue(row)"
+              [class.completed-row]="row.status === 'completado'"></tr>
+        </table>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="filteredTasks().length === 0 && !loading()">
+          <mat-icon>task_alt</mat-icon>
+          <h3>No hay tareas</h3>
+          <p *ngIf="searchTerm() || statusFilter() !== 'all' || priorityFilter() !== 'all' || typeFilter() !== 'all'">
+            No se encontraron tareas con los filtros aplicados.
+          </p>
+          <p *ngIf="!searchTerm() && statusFilter() === 'all' && priorityFilter() === 'all' && typeFilter() === 'all'">
+            Aún no has creado ninguna tarea.
+          </p>
+          <button mat-raised-button color="primary" (click)="createTask()" 
+                  *ngIf="!searchTerm() && statusFilter() === 'all' && priorityFilter() === 'all' && typeFilter() === 'all'">
+            <mat-icon>add</mat-icon>
+            Crear Primera Tarea
+          </button>
+          <button mat-stroked-button (click)="clearFilters()" 
+                  *ngIf="searchTerm() || statusFilter() !== 'all' || priorityFilter() !== 'all' || typeFilter() !== 'all'">
+            <mat-icon>clear</mat-icon>
+            Limpiar Filtros
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

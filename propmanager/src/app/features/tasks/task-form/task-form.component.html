@@ -1,0 +1,175 @@
+<div class="task-form-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ formTitle }}</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="task-form">
+        <!-- Basic Information -->
+        <div class="form-section">
+          <h3>Información Básica</h3>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Título</mat-label>
+              <input matInput formControlName="title" placeholder="Título de la tarea">
+              <mat-error *ngIf="taskForm.get('title')?.hasError('required')">
+                El título es requerido
+              </mat-error>
+              <mat-error *ngIf="taskForm.get('title')?.hasError('minlength')">
+                El título debe tener al menos 3 caracteres
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Descripción</mat-label>
+              <textarea matInput formControlName="description" rows="3" placeholder="Descripción detallada de la tarea"></textarea>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Tipo</mat-label>
+              <mat-select formControlName="type">
+                <mat-option *ngFor="let type of taskTypes" [value]="type.value">
+                  {{ type.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Prioridad</mat-label>
+              <mat-select formControlName="priority">
+                <mat-option *ngFor="let priority of taskPriorities" [value]="priority.value">
+                  {{ priority.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Assignment -->
+        <div class="form-section">
+          <h3>Asignación</h3>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Propiedad</mat-label>
+              <mat-select formControlName="propertyId">
+                <mat-option *ngFor="let property of propertiesList" [value]="property.id">
+                  {{ property.title }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="taskForm.get('propertyId')?.hasError('required')">
+                La propiedad es requerida
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Reserva (opcional)</mat-label>
+              <mat-select formControlName="reservationId">
+                <mat-option value="">Sin reserva asociada</mat-option>
+                <mat-option *ngFor="let reservation of reservationsList" [value]="reservation.id">
+                  {{ reservation.guestInfo.name }} - {{ reservation.startDate | date:'short' }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Asignado a</mat-label>
+              <input matInput formControlName="assignedTo" placeholder="Nombre del responsable">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Estado</mat-label>
+              <mat-select formControlName="status">
+                <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+                  {{ status.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Timing -->
+        <div class="form-section">
+          <h3>Programación</h3>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Fecha límite</mat-label>
+              <input matInput [matDatepicker]="dueDatePicker" formControlName="dueDate">
+              <mat-datepicker-toggle matIconSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
+              <mat-datepicker #dueDatePicker></mat-datepicker>
+              <mat-error *ngIf="taskForm.get('dueDate')?.hasError('required')">
+                La fecha límite es requerida
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Duración estimada (minutos)</mat-label>
+              <input matInput type="number" formControlName="estimatedDuration" min="1">
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Checklist -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>Lista de verificación</h3>
+            <button mat-icon-button type="button" (click)="addChecklistItem()" color="primary">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+
+          <div class="checklist-items" *ngIf="checklist().length > 0">
+            <div class="checklist-item" *ngFor="let item of checklist(); let i = index">
+              <mat-checkbox [checked]="item.completed" disabled></mat-checkbox>
+              <mat-form-field appearance="outline" class="checklist-input">
+                <input matInput [value]="item.description" 
+                       (input)="updateChecklistItem(i, getInputValue($event))"
+                       placeholder="Descripción del elemento">
+              </mat-form-field>
+              <button mat-icon-button type="button" (click)="removeChecklistItem(i)" color="warn">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <p *ngIf="checklist().length === 0" class="no-items">
+            No hay elementos en la lista de verificación. Haz clic en + para agregar uno.
+          </p>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-section">
+          <h3>Notas adicionales</h3>
+          
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Notas</mat-label>
+              <textarea matInput formControlName="notes" rows="3" placeholder="Notas adicionales sobre la tarea"></textarea>
+            </mat-form-field>
+          </div>
+        </div>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button mat-button type="button" (click)="onCancel()">
+        Cancelar
+      </button>
+      <button mat-raised-button color="primary" 
+              (click)="onSubmit()" 
+              [disabled]="!taskForm.valid || loading()">
+        <mat-icon *ngIf="loading()">hourglass_empty</mat-icon>
+        {{ submitButtonText }}
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>
