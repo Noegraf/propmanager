@@ -1,0 +1,13 @@
+{
+  "name": "propmanager-scripts",
+  "version": "1.0.0",
+  "description": "Scripts para gestión de base de datos PropManager",
+  "scripts": {
+    "setup": "node setup-database.js",
+    "update": "node update-database.js",
+    "backup": "node backup-database.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}
